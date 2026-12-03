@@ -2,98 +2,66 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Tests\Concerns\CreatesReservationFixtures;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesReservationFixtures, RefreshDatabase;
 
-    public function test_profile_page_is_displayed(): void
+    public function test_client_profile_page_is_displayed_without_a_maps_key(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->get('/profile');
-
-        $response->assertOk();
+        config(['googlemaps.api_key' => null]);
+        $client = $this->createClientProfile();
+        $this->actingAs($client->user)->get('/client/profil')->assertOk()->assertViewHas('client', fn ($profile) => $profile->is($client));
     }
 
-    public function test_profile_information_can_be_updated(): void
+    public function test_profile_information_can_be_updated_using_the_actual_route(): void
     {
-        $user = User::factory()->create();
+        config(['googlemaps.api_key' => null]);
+        $client = $this->createClientProfile();
+        $this->actingAs($client->user)->put('/client/profil', $this->profileData())
+            ->assertSessionHasNoErrors()->assertRedirect();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
-
-        $user->refresh();
-
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertDatabaseHas('clients', ['id' => $client->id, 'prenom' => 'Nouveau', 'nom' => 'Nom', 'sexe' => 'Homme', 'adresse' => 'Nouvelle adresse']);
+        $this->assertSame('Nouveau Nom', $client->user->fresh()->name);
+        Http::assertNothingSent();
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+    public function test_password_can_be_changed_with_matching_confirmation(): void
     {
-        $user = User::factory()->create();
+        config(['googlemaps.api_key' => null]);
+        $client = $this->createClientProfile();
+        $this->actingAs($client->user)->put('/client/profil', $this->profileData() + [
+            'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertSessionHasNoErrors();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $this->assertTrue(Hash::check('new-password-123', $client->user->fresh()->password));
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_invalid_password_confirmation_does_not_change_the_profile(): void
     {
-        $user = User::factory()->create();
+        config(['googlemaps.api_key' => null]);
+        $client = $this->createClientProfile();
+        $this->actingAs($client->user)->put('/client/profil', $this->profileData() + [
+            'password' => 'new-password-123', 'password_confirmation' => 'different-password',
+        ])->assertSessionHasErrors('password');
 
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSame('Awa', $client->fresh()->prenom);
+        $this->assertTrue(Hash::check('password', $client->user->fresh()->password));
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_pharmacy_users_cannot_access_the_client_profile(): void
     {
-        $user = User::factory()->create();
+        $pharmacy = $this->createPharmacy();
+        $this->actingAs($pharmacy->user)->get('/client/profil')->assertRedirect(route('client.connexion'));
+    }
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
-
-        $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+    private function profileData(): array
+    {
+        return ['prenom' => 'Nouveau', 'nom' => 'Nom', 'telephone' => '0197000001', 'adresse' => 'Nouvelle adresse', 'date_naissance' => '1990-01-01', 'sexe' => 'homme'];
     }
 }

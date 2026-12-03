@@ -43,18 +43,6 @@
     <p class="text-muted small mb-0">Gérez vos informations personnelles et votre sécurité.</p>
   </div>
 
-  @if(session('success'))
-  <div class="alert-success">
-    <i class="ti ti-circle-check"></i> {{ session('success') }}
-  </div>
-  @endif
-
-  @if($errors->any())
-  <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:.65rem;padding:.75rem 1rem;color:#dc2626;font-size:.875rem;display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;">
-    <i class="ti ti-alert-circle"></i> {{ $errors->first() }}
-  </div>
-  @endif
-
   <form method="POST" action="{{ route('client.profil.update') }}">
     @csrf
     @method('PUT')
@@ -214,6 +202,7 @@
   </div>
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   function togglePwd(id, icon) {

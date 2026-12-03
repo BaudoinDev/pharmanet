@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <title>PharmaNet — Réservation {{ $reservation->numero_reservation }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.kkiapay.me/k.js"></script>
+  @include('client._styles')
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .code-box {
+      background: #f0fdf4; border: 2px dashed #86efac; border-radius: 1rem;
+      padding: 1.5rem; text-align: center;
+    }
+    .code-box .code-val {
+      font-family: monospace; font-size: 2rem; font-weight: 900;
+      color: #15803d; letter-spacing: .15em; line-height: 1;
+    }
+    .code-box .code-lbl { font-size: .78rem; color: #6b7280; margin-top: .4rem; }
+
+    .info-section {
+      background: #fff; border-radius: .75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .info-section h6 {
+      font-size: .72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: #9ca3af; margin-bottom: .75rem;
+    }
+    .detail-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .6rem 0; border-bottom: 1px solid #f3f4f6; gap: .5rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .med-name { font-weight: 600; font-size: .875rem; }
+    .med-meta { font-size: .75rem; color: #6b7280; }
+
+    .timeline { position: relative; }
+    .timeline-item {
+      display: flex; align-items: flex-start; gap: .75rem;
+      padding: .5rem 0;
+    }
+    .tl-dot {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+    }
+    .tl-dot.done   { background: #dcfce7; color: #16a34a; }
+    .tl-dot.active { background: #dbeafe; color: #2563eb; }
+    .tl-dot.wait   { background: #f3f4f6; color: #9ca3af; }
+
+    .badge-ordonnance {
+      display: inline-flex; align-items: center; gap: .3rem;
+      border-radius: 2rem; padding: .2rem .65rem;
+      font-size: .72rem; font-weight: 600;
+    }
+    .badge-ord-attente  { background:#fffbeb;color:#92400e; }
+    .badge-ord-validee  { background:#dcfce7;color:#15803d; }
+    .badge-ord-refusee  { background:#fef2f2;color:#dc2626; }
+
+    .pay-card {
+      background: linear-gradient(135deg,#15803d 0%,#16a34a 100%);
+      border-radius: .85rem; padding: 1.5rem; color: #fff; margin-bottom: 1rem;
+    }
+    .pay-card h6 { font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.75;margin-bottom:.6rem; }
+    .pay-card .pay-amount { font-size: 1.75rem; font-weight: 900; letter-spacing: -.01em; }
+    .pay-card .pay-sub { font-size:.8rem;opacity:.8;margin-top:.2rem; }
+    .btn-pay {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: #fff; color: #15803d;
+      font-weight: 700; font-size: .9rem;
+      border: none; border-radius: .6rem;
+      padding: .7rem 1.4rem; cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn-pay:hover { background: #f0fdf4; transform: translateY(-1px); }
+    .btn-pay:disabled { opacity:.55;cursor:not-allowed;transform:none; }
+    .pay-done {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(255,255,255,.18); border-radius: .5rem;
+      padding: .5rem 1rem; font-weight: 700; font-size: .9rem;
+    }
+  </style>
+</head>
+<body>
+
+@include('client._sidebar', ['active' => 'reservations'])
+
+<main class="main-content">
+
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <a href="{{ route('client.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left"></i></a>
+    <div>
+      <h4 class="fw-bold mb-0">{{ $reservation->numero_reservation }}</h4>
+      <p class="text-muted small mb-0">{{ $reservation->date_reservation->format('d/m/Y à H:i') }}</p>
+    </div>
+    <div class="ms-auto">
+      @include('client._badge_statut', ['statut' => $reservation->statut])
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+
+      <!-- Code de retrait -->
+      @if(!in_array($reservation->statut, ['ANNULEE','EXPIREE']))
+      <div class="code-box mb-3">
+        <div class="code-lbl">Code de retrait à présenter en pharmacie</div>
+        <div class="code-val">{{ $reservation->code_retrait }}</div>
+        <div class="code-lbl mt-2">
+          À retirer avant le <strong>{{ $reservation->date_limite_retrait->format('d/m/Y à H:i') }}</strong>
+          ({{ $reservation->date_limite_retrait->diffForHumans() }})
+        </div>
+      </div>
+      @endif
+
+      <!-- Médicaments réservés -->
+      <div class="info-section">
+        <h6><i class="ti ti-pill"></i> Médicaments réservés</h6>
+        @foreach($reservation->details as $detail)
+        <div class="detail-row">
+          <div>
+            <div class="med-name">{{ $detail->nom_medicament }}</div>
+            <div class="med-meta">
+              {{ $detail->quantite }} × {{ number_format($detail->prix_unitaire, 0, ',', ' ') }} FCFA
+              @if($detail->necessite_ordonnance)
+                <span style="background:#fef3c7;color:#92400e;padding:.1rem .4rem;border-radius:.3rem;font-size:.68rem;font-weight:700;">
+                  Ordonnance requise
+                </span>
+              @endif
+            </div>
+          </div>
+          <div class="fw-bold" style="white-space:nowrap;">
+            {{ number_format($detail->sous_total, 0, ',', ' ') }} FCFA
+          </div>
+        </div>
+        @endforeach
+        <div class="detail-row">
+          <div class="fw-bold">Total</div>
+          <div class="fw-bold" style="font-size:1.1rem;color:#15803d;">
+            {{ number_format($reservation->total, 0, ',', ' ') }} FCFA
+          </div>
+        </div>
+      </div>
+
+      <!-- Ordonnance -->
+      @if($reservation->ordonnance)
+      <div class="info-section">
+        <h6><i class="ti ti-file-description"></i> Ordonnance</h6>
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            @php $ord = $reservation->ordonnance; @endphp
+            @if($ord->statut === 'EN_ATTENTE')
+              <span class="badge-ordonnance badge-ord-attente"><i class="ti ti-clock"></i> En vérification</span>
+            @elseif($ord->statut === 'VALIDEE')
+              <span class="badge-ordonnance badge-ord-validee"><i class="ti ti-check"></i> Validée</span>
+            @else
+              <span class="badge-ordonnance badge-ord-refusee"><i class="ti ti-x"></i> Refusée</span>
+              @if($ord->motif_refus)
+                <div class="text-muted" style="font-size:.8rem;margin-top:.3rem;">{{ $ord->motif_refus }}</div>
+              @endif
+            @endif
+          </div>
+          <a href="{{ asset('storage/' . $reservation->ordonnance->fichier_path) }}"
+             target="_blank" class="btn-action" title="Voir l'ordonnance">
+            <i class="ti ti-external-link"></i>
+          </a>
+        </div>
+      </div>
+      @endif
+
+      <!-- Paiement KKiaPay (visible uniquement quand PRETE) -->
+      @if($reservation->statut === 'PRETE')
+      <div class="pay-card">
+        <h6><i class="ti ti-credit-card"></i> Paiement en ligne</h6>
+        @if($reservation->estPayee())
+          <div class="pay-done">
+            <i class="ti ti-circle-check-filled"></i>
+            Payé via KKiaPay
+          </div>
+          <div style="font-size:.78rem;opacity:.8;margin-top:.5rem;">
+            Transaction : {{ $reservation->kkiapay_transaction_id }}<br>
+            le {{ $reservation->paiement_date?->format('d/m/Y à H:i') }}
+          </div>
+        @else
+          <div class="pay-amount">{{ number_format($reservation->total, 0, ',', ' ') }} FCFA</div>
+          <div class="pay-sub">Payez maintenant par Mobile Money (MTN, Moov) ou carte</div>
+          <div class="mt-3">
+            <button class="btn-pay" id="btnPay" onclick="lancerPaiement()">
+              <i class="ti ti-brand-mastercard"></i> Payer avec KKiaPay
+            </button>
+          </div>
+          <div style="font-size:.72rem;opacity:.65;margin-top:.75rem;">
+            Vous pouvez aussi payer directement à la pharmacie.
+          </div>
+        @endif
+      </div>
+      @endif
+
+      <!-- Actions -->
+      @if($reservation->peutEtreAnnulee())
+      <div class="info-section">
+        <h6><i class="ti ti-settings"></i> Actions</h6>
+        <form method="POST" action="{{ route('client.reservations.cancel', $reservation) }}"
+              onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
+          @csrf
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Motif d'annulation (optionnel)</label>
+            <input type="text" name="motif" class="form-control form-control-sm"
+                   placeholder="Ex: Article trouvé ailleurs..." maxlength="200">
+          </div>
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="ti ti-x me-1"></i> Annuler la réservation
+          </button>
+        </form>
+      </div>
+      @endif
+
+    </div>
+
+    <div class="col-lg-4">
+
+      <!-- Pharmacie -->
+      <div class="info-section">
+        <h6><i class="ti ti-building-store"></i> Pharmacie</h6>
+        <div class="fw-semibold">{{ $reservation->pharmacie->nom }}</div>
+        <div class="text-muted small mt-1"><i class="ti ti-map-pin"></i> {{ $reservation->pharmacie->adresse }}</div>
+        <div class="text-muted small"><i class="ti ti-phone"></i> {{ $reservation->pharmacie->telephone }}</div>
+      </div>
+
+      <!-- Progression -->
+      <div class="info-section">
+        <h6><i class="ti ti-list-check"></i> Progression</h6>
+        @php
+          $statuts = ['EN_ATTENTE','CONFIRMEE','PRETE','RETIREE'];
+          $currentIdx = array_search($reservation->statut, $statuts);
+        @endphp
+        <div class="timeline">
+          @foreach(['EN_ATTENTE' => 'Réservation créée', 'CONFIRMEE' => 'Confirmée par la pharmacie', 'PRETE' => 'Médicaments prêts', 'RETIREE' => 'Retrait effectué'] as $s => $label)
+          @php $idx = array_search($s, $statuts); @endphp
+          <div class="timeline-item">
+            <div class="tl-dot {{ $currentIdx > $idx ? 'done' : ($currentIdx === $idx ? 'active' : 'wait') }}">
+              <i class="ti {{ $currentIdx > $idx ? 'ti-check' : ($currentIdx === $idx ? 'ti-circle' : 'ti-circle-dashed') }}"></i>
+            </div>
+            <div style="padding-top:.3rem;">
+              <div style="font-size:.82rem;font-weight:{{ $currentIdx === $idx ? '700' : '500' }};
+                          color:{{ $currentIdx >= $idx ? '#111' : '#9ca3af' }};">{{ $label }}</div>
+            </div>
+          </div>
+          @endforeach
+        </div>
+
+        @if(in_array($reservation->statut, ['ANNULEE','EXPIREE']))
+          <div class="mt-2 p-2 rounded" style="background:#fef2f2;font-size:.8rem;color:#dc2626;">
+            <i class="ti ti-alert-circle"></i>
+            Réservation {{ strtolower($reservation->labelStatut()) }}
+            @if($reservation->motif_annulation) : {{ $reservation->motif_annulation }} @endif
+          </div>
+        @endif
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+@include('components.toast')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+@if($reservation->statut === 'PRETE' && !$reservation->estPayee())
+<script>
+const KKIAPAY_PUBLIC_KEY = '{{ config('services.kkiapay.public_key') }}';
+const KKIAPAY_SANDBOX    = {{ config('services.kkiapay.sandbox') ? 'true' : 'false' }};
+const RESERVATION_ID     = {{ $reservation->id }};
+const RESERVATION_TOTAL  = {{ (int) round($reservation->total) }};
+const PAYER_URL          = '{{ route('client.reservations.payer', $reservation) }}';
+const CSRF_TOKEN         = '{{ csrf_token() }}';
+
+function resetBtn() {
+  const btn = document.getElementById('btnPay');
+  if (!btn) return;
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-brand-mastercard"></i> Payer avec KKiaPay';
+}
+
+function lancerPaiement() {
+  const btn = document.getElementById('btnPay');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 1s linear infinite;display:inline-block;"></i> Ouverture…';
+
+  openKkiapayWidget({
+    amount:   RESERVATION_TOTAL,
+    api_key:  KKIAPAY_PUBLIC_KEY,
+    sandbox:  KKIAPAY_SANDBOX,
+    name:     '{{ $reservation->client->prenom }} {{ $reservation->client->nom }}',
+    data:     'reservation_id=' + RESERVATION_ID,
+  });
+}
+
+addSuccessListener(async function(response) {
+  console.log('[KKiaPay] Succès reçu :', response);
+  const transactionId = response.transactionId;
+
+  try {
+    const res = await fetch(PAYER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': CSRF_TOKEN,
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify({ transaction_id: transactionId }),
+    });
+
+    const data = await res.json();
+    console.log('[KKiaPay] Réponse serveur :', data);
+
+    if (res.ok && data.success) {
+      location.reload();
+    } else {
+      alert(data.error || 'Erreur lors de la confirmation du paiement.');
+      resetBtn();
+    }
+  } catch(e) {
+    console.error('[KKiaPay] Erreur réseau :', e);
+    alert('Paiement peut-être effectué — rechargez la page pour vérifier.');
+    resetBtn();
+  }
+});
+
+addFailedListener(function(response) {
+  console.log('[KKiaPay] Échec :', response);
+  resetBtn();
+});
+
+// Réactiver le bouton si l'utilisateur ferme le widget sans payer
+if (typeof addCloseListener === 'function') {
+  addCloseListener(function() { resetBtn(); });
+}
+</script>
+@endif
+
+</body>
+</html>

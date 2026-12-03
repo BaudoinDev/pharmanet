@@ -266,8 +266,13 @@
           </a>
         </li>
         <li>
-          <a href="#" class="nav-link">
-            <i class="ti ti-users" style="color:#7ed957;"></i> Utilisateurs
+          <a href="{{ route('admin.clients') }}" class="nav-link">
+            <i class="ti ti-users" style="color:#7ed957;"></i> Clients
+          </a>
+        </li>
+        <li>
+          <a href="{{ route('admin.administrateurs') }}" class="nav-link">
+            <i class="ti ti-shield-check" style="color:#7ed957;"></i> Administrateurs
           </a>
         </li>
       </ul>
@@ -546,8 +551,8 @@
                 </span>
               @endif
             </a>
-            <a href="#" class="action-link"><i class="ti ti-users"></i> Gérer les utilisateurs</a>
-            <a href="#" class="action-link"><i class="ti ti-chart-bar"></i> Rapports de la plateforme</a>
+            <a href="{{ route('admin.clients') }}" class="action-link"><i class="ti ti-users"></i> Gérer les clients</a>
+            <a href="{{ route('admin.administrateurs') }}" class="action-link"><i class="ti ti-shield-check"></i> Gérer les administrateurs</a>
           </div>
         </div>
       </div>
@@ -555,7 +560,8 @@
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @include('components.toast')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     function toggleNotif() {
       const dd = document.getElementById('notifDropdown');

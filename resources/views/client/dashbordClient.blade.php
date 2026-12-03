@@ -27,7 +27,7 @@
           <i class="ti ti-shopping-bag" style="color:#2563eb;"></i>
         </div>
         <div>
-          <p class="stat-label">Commandes totales</p>
+          <p class="stat-label">Réservations totales</p>
           <h3 class="stat-value">{{ $stats['total'] }}</h3>
         </div>
       </div>
@@ -38,7 +38,7 @@
           <i class="ti ti-clock" style="color:#ea580c;"></i>
         </div>
         <div>
-          <p class="stat-label">Commandes en attente</p>
+          <p class="stat-label">Réservations en attente</p>
           <h3 class="stat-value">{{ $stats['en_attente'] }}</h3>
         </div>
       </div>
@@ -49,7 +49,7 @@
           <i class="ti ti-circle-check" style="color:#16a34a;"></i>
         </div>
         <div>
-          <p class="stat-label">Commandes terminées</p>
+          <p class="stat-label">Réservations retirées</p>
           <h3 class="stat-value">{{ $stats['terminees'] }}</h3>
         </div>
       </div>
@@ -70,10 +70,10 @@
   <!-- Tables -->
   <div class="row g-3">
 
-    <!-- Commandes récentes -->
+    <!-- Réservations récentes -->
     <div class="col-12 col-lg-7">
       <div class="card-white">
-        <h6 class="fw-bold mb-3">Commandes récentes</h6>
+        <h6 class="fw-bold mb-3">Réservations récentes</h6>
         <table class="table-clean">
           <thead>
             <tr>
@@ -88,17 +88,17 @@
             <tr>
               <td class="fw-medium">{{ $cmd->pharmacie->nom ?? '—' }}</td>
               <td class="text-muted">{{ $cmd->created_at->format('d/m/Y') }}</td>
-              <td>{{ number_format($cmd->montant_total, 2) }} DA</td>
+              <td>{{ number_format($cmd->total, 0, ',', ' ') }} FCFA</td>
               <td>@include('client._badge_statut', ['statut' => $cmd->statut])</td>
             </tr>
             @empty
-            <tr><td colspan="4" class="empty-cell">Aucune commande récente</td></tr>
+            <tr><td colspan="4" class="empty-cell">Aucune réservation récente</td></tr>
             @endforelse
           </tbody>
         </table>
         @if($commandes->count())
         <div class="mt-3">
-          <a href="{{ route('client.commandes') }}" class="link-green small">Voir toutes les commandes →</a>
+          <a href="{{ route('client.reservations.index') }}" class="link-green small">Voir toutes les réservations →</a>
         </div>
         @endif
       </div>
@@ -117,7 +117,15 @@
             </tr>
           </thead>
           <tbody>
+            @forelse($ordonnances as $ordonnance)
+            <tr>
+              <td>{{ ($ordonnance->date_prescription ?? $ordonnance->created_at)->format('d/m/Y') }}</td>
+              <td>{{ $ordonnance->nom_medecin ?? 'Non renseigné' }}</td>
+              <td>{{ ['EN_ATTENTE' => 'En attente', 'VALIDEE' => 'Validée', 'REFUSEE' => 'Refusée'][$ordonnance->statut] ?? 'Statut inconnu' }}</td>
+            </tr>
+            @empty
             <tr><td colspan="3" class="empty-cell">Aucune ordonnance récente</td></tr>
+            @endforelse
           </tbody>
         </table>
         <div class="mt-3">
@@ -130,6 +138,7 @@
 
 </main>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

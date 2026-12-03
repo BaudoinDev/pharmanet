@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Categorie;
 use App\Models\Medicament;
 use App\Models\Pharmacie;
+use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,8 @@ class PharmacieController extends Controller
 
         $stats = [
             'commandes_total'   => $pharmacie->commandes()->count(),
-            'commandes_attente' => $pharmacie->commandes()->where('statut', 'en_attente')->count(),
-            'commandes_mois'    => $pharmacie->commandes()->whereMonth('created_at', now()->month)->count(),
+            'commandes_attente' => $pharmacie->commandes()->where('statut', Reservation::STATUT_EN_ATTENTE)->count(),
+            'commandes_mois'    => $pharmacie->commandes()->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])->count(),
             'medicaments'       => $pharmacie->medicaments()->count(),
         ];
 
@@ -56,28 +57,7 @@ class PharmacieController extends Controller
             return redirect()->route('pharmacie.en-attente');
         }
 
-        $query = $pharmacie->commandes()->with('client');
-
-        if ($request->filled('statut') && $request->statut !== 'tous') {
-            $query->where('statut', $request->statut);
-        }
-        if ($request->filled('search')) {
-            $query->whereHas('client', function ($q) use ($request) {
-                $q->where('prenom', 'like', '%' . $request->search . '%')
-                  ->orWhere('nom', 'like', '%' . $request->search . '%');
-            });
-        }
-
-        $commandes = $query->latest()->paginate(15);
-
-        $stats = [
-            'total'     => $pharmacie->commandes()->count(),
-            'attente'   => $pharmacie->commandes()->where('statut', 'en_attente')->count(),
-            'confirmee' => $pharmacie->commandes()->where('statut', 'confirmee')->count(),
-            'livree'    => $pharmacie->commandes()->where('statut', 'livree')->count(),
-        ];
-
-        return view('pharmacie.commandes', compact('pharmacie', 'commandes', 'stats'));
+        return redirect()->route('pharmacie.reservations.index', $request->query());
     }
 
     public function categories()
@@ -290,14 +270,14 @@ class PharmacieController extends Controller
         $path      = $file->store('imports', 'local');
         $fullPath  = Storage::disk('local')->path($path);
 
-        if (in_array($extension, ['xlsx', 'xls']) && !class_exists('ZipArchive')) {
+        try {
+            $rows = $extension === 'csv' || $extension === 'txt'
+                ? $this->readCsv($fullPath)
+                : $this->readXlsx($fullPath);
+        } catch (\Throwable $e) {
             Storage::disk('local')->delete($path);
-            return back()->with('import_error', 'L\'import Excel nécessite l\'extension PHP "zip" (non activée sur ce serveur). Utilisez un fichier CSV à la place.');
+            return back()->with('import_error', 'Impossible de lire le fichier : ' . $e->getMessage());
         }
-
-        $rows = $extension === 'csv' || $extension === 'txt'
-            ? $this->readCsv($fullPath)
-            : $this->readXlsx($fullPath);
 
         Storage::disk('local')->delete($path);
 
@@ -360,8 +340,12 @@ class PharmacieController extends Controller
             $imported++;
         }
 
+        if ($imported === 0 && $skipped > 0) {
+            $errors[] = 'En-têtes détectés : ' . implode(', ', array_filter($headers)) . '. Colonnes requises : nom, prix.';
+        }
+
         return back()
-            ->with('import_success', "$imported médicament(s) importé(s) avec succès.")
+            ->with('import_success', $imported > 0 ? "$imported médicament(s) importé(s) avec succès." : null)
             ->with('import_skipped', $skipped > 0 ? "$skipped ligne(s) ignorée(s)." : null)
             ->with('import_errors', $errors);
     }
@@ -483,32 +467,61 @@ class PharmacieController extends Controller
 
     private function readXlsx(string $path): array
     {
-        $zip = new \ZipArchive();
-        if ($zip->open($path) !== true) return [];
+        // Deux méthodes pour lire un ZIP : ZipArchive (ext zip) ou PharData (toujours dispo)
+        if (extension_loaded('zip')) {
+            $getEntry = function (string $name) use ($path): ?string {
+                $zip = new \ZipArchive();
+                if ($zip->open($path) !== true) return null;
+                $data = $zip->getFromName($name);
+                $zip->close();
+                return $data !== false ? $data : null;
+            };
+        } elseif (class_exists('PharData')) {
+            $getEntry = function (string $name) use ($path): ?string {
+                $content = @file_get_contents('phar://' . $path . '/' . $name);
+                return $content !== false ? $content : null;
+            };
+        } else {
+            throw new \RuntimeException('Aucune méthode disponible pour lire les fichiers XLSX (extensions zip et phar manquantes).');
+        }
+
+        // Supprime toutes les traces de namespace XML :
+        // déclarations xmlns, préfixes sur balises ouvrantes/fermantes et attributs.
+        // Nécessaire pour les xlsx Excel qui utilisent mc:, r:, x14ac:, etc.
+        $stripNs = function(string $xml): string {
+            $xml = preg_replace('/\s+xmlns(?::\w+)?="[^"]*"/', '', $xml); // déclarations
+            $xml = preg_replace('/<(\w+):/',  '<',  $xml);                // balises ouvrantes
+            $xml = preg_replace('/<\/(\w+):/', '</', $xml);               // balises fermantes
+            $xml = preg_replace('/\b\w+:(\w+)=/', '$1=', $xml);          // attributs préfixés
+            return $xml;
+        };
 
         // Shared strings
         $sharedStrings = [];
-        $ssRaw         = $zip->getFromName('xl/sharedStrings.xml');
+        $ssRaw = $getEntry('xl/sharedStrings.xml');
         if ($ssRaw) {
-            $ss = simplexml_load_string($ssRaw);
-            foreach ($ss->si as $si) {
-                if (isset($si->t)) {
-                    $sharedStrings[] = (string) $si->t;
-                } else {
-                    $parts = [];
-                    foreach ($si->r as $r) $parts[] = (string) $r->t;
-                    $sharedStrings[] = implode('', $parts);
+            $ss = @simplexml_load_string($stripNs($ssRaw), 'SimpleXMLElement', LIBXML_NOERROR);
+            if ($ss) {
+                foreach ($ss->si as $si) {
+                    if (isset($si->t)) {
+                        $sharedStrings[] = (string) $si->t;
+                    } else {
+                        $parts = [];
+                        foreach ($si->r as $r) $parts[] = (string) $r->t;
+                        $sharedStrings[] = implode('', $parts);
+                    }
                 }
             }
         }
 
         // Sheet data
-        $sheetRaw = $zip->getFromName('xl/worksheets/sheet1.xml');
-        $zip->close();
+        $sheetRaw = $getEntry('xl/worksheets/sheet1.xml');
         if (!$sheetRaw) return [];
 
-        $sheet = simplexml_load_string($sheetRaw);
-        $rows  = [];
+        $sheet = @simplexml_load_string($stripNs($sheetRaw), 'SimpleXMLElement', LIBXML_NOERROR);
+        if (!$sheet || !isset($sheet->sheetData)) return [];
+
+        $rows = [];
 
         foreach ($sheet->sheetData->row as $xmlRow) {
             $rowArr = [];
@@ -526,7 +539,6 @@ class PharmacieController extends Controller
                 $maxCol            = max($maxCol, $colIndex);
             }
 
-            // Fill gaps
             $filled = [];
             for ($i = 0; $i <= $maxCol; $i++) {
                 $filled[] = $rowArr[$i] ?? '';

@@ -194,20 +194,8 @@
 
       <!-- Logo -->
       <div class="brand">
-        <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="pill-left-A">
-              <rect x="0" y="0" width="50" height="100"/>
-            </clipPath>
-          </defs>
-          <g transform="translate(50,50) rotate(-35) translate(-50,-50)">
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="white" stroke="#111" stroke-width="6"/>
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="#4ade80" clip-path="url(#pill-left-A)"/>
-            <line x1="50" y1="28" x2="50" y2="72" stroke="#111" stroke-width="5"/>
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="none" stroke="#111" stroke-width="6"/>
-          </g>
-        </svg>
-        <span class="brand-name">Pharma<span>Net</span></span>
+        <img src="{{ asset('logo.png') }}" alt="PharmaNet"
+             style="height:38px;mix-blend-mode:multiply;filter:brightness(0) invert(1);">
       </div>
 
       <!-- Image pharmacie -->
@@ -228,43 +216,11 @@
 
       <!-- Logo top -->
       <div class="form-logo">
-        <svg width="38" height="38" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="pill-left-B">
-              <rect x="0" y="0" width="50" height="100"/>
-            </clipPath>
-          </defs>
-          <g transform="translate(50,50) rotate(-35) translate(-50,-50)">
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="white" stroke="#111" stroke-width="6"/>
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="#4ade80" clip-path="url(#pill-left-B)"/>
-            <line x1="50" y1="28" x2="50" y2="72" stroke="#111" stroke-width="5"/>
-            <rect x="7" y="29" width="86" height="42" rx="21" fill="none" stroke="#111" stroke-width="6"/>
-          </g>
-        </svg>
-        <span class="form-logo-text">Pharma<span>Net</span></span>
+        <img src="{{ asset('logo.png') }}" alt="PharmaNet" style="height:40px;">
       </div>
 
       <h3>Connexion</h3>
       <p class="subtitle">Bienvenue. Identifiez-vous pour accéder à votre espace.</p>
-
-      @if (session('pharmacie_registered'))
-        <div class="alert-success">
-          <i class="ti ti-circle-check" style="flex-shrink:0;font-size:1.1rem;margin-top:.05rem;"></i>
-          <span>{{ session('pharmacie_registered') }}</span>
-        </div>
-      @endif
-
-      @if (session('status'))
-        <div class="alert-error">
-          <i class="ti ti-info-circle"></i> {{ session('status') }}
-        </div>
-      @endif
-
-      @if ($errors->any())
-        <div class="alert-error">
-          <i class="ti ti-alert-circle"></i> {{ $errors->first() }}
-        </div>
-      @endif
 
       <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -324,6 +280,7 @@
 
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   function togglePassword() {

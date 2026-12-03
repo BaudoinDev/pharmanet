@@ -20,8 +20,8 @@
         </a>
       </li>
       <li>
-        <a href="{{ route('pharmacie.commandes') }}" class="nav-link {{ ($active ?? '') === 'commandes' ? 'active' : '' }}">
-          <i class="ti ti-shopping-bag"></i> Commandes
+        <a href="{{ route('pharmacie.reservations.index') }}" class="nav-link {{ ($active ?? '') === 'reservations' ? 'active' : '' }}">
+          <i class="ti ti-calendar-check"></i> Réservations
         </a>
       </li>
       <li>

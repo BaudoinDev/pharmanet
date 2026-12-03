@@ -1,59 +1,55 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PharmaNet
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application Laravel 12 / PHP 8.2+, avec des interfaces Blade et Bootstrap,
+une recherche de médicaments et des réservations auprès des pharmacies.
 
-## About Laravel
+## Installation locale
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Configurer la connexion dans `.env`. SQLite est proposé par défaut ; créer le
+fichier `database/database.sqlite` s’il n’existe pas. MySQL reste utilisable via
+`DB_CONNECTION=mysql` et ses paramètres habituels. Puis lancer :
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+php artisan migrate
+npm ci
+npm run build
+php artisan serve
+```
 
-## Learning Laravel
+Les migrations de la phase 1 utilisent le Schema Builder Laravel pour SQLite
+et MySQL. Sur une installation existante, sauvegarder la base avant une montée
+de version ; ne pas utiliser `migrate:fresh`, qui supprime les données.
+Pour le développement frontend, lancer `npm run dev` dans un second terminal.
+Sous PowerShell, utiliser `npm.cmd` si la politique locale bloque `npm.ps1`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tests
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```sh
+php artisan test
+npm run build
+```
 
-## Laravel Sponsors
+PHPUnit force une base SQLite en mémoire, sans utiliser les données locales.
+Les appels HTTP externes doivent être simulés dans les tests. La compilation
+Vite est vérifiée séparément des tests PHP. La suite couvre notamment
+l’installation et le rollback, la reprise des anciennes commandes, les
+inscriptions client/pharmacie, le profil et les tableaux de bord.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Intégrations et état de la phase 1
 
-### Premium Partners
+Sans clé Google Maps, l’inscription et le profil restent accessibles : le
+géocodage est facultatif. Configurer `GOOGLE_MAPS_API_KEY` pour l’activer, avec
+les restrictions adaptées à son usage. KKiaPay utilise `KKIAPAY_PUBLIC_KEY`,
+`KKIAPAY_PRIVATE_KEY` et `KKIAPAY_SANDBOX` ; ne pas effectuer de paiements réels
+avant les corrections et validations de sécurité prévues en phase 2.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Les anciennes URL `/client/commandes` et `/pharmacie/commandes` redirigent vers
+les réservations. Les tableaux de bord affichent les statuts actuels, `total`
+et les montants en FCFA. La refonte mobile et l’achèvement du traitement des
+ordonnances restent prévus dans les phases suivantes.

@@ -23,10 +23,10 @@
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <div class="filter-tabs">
       <button class="filter-tab active" onclick="setFilter(this,'toutes')">Toutes</button>
-      <button class="filter-tab" onclick="setFilter(this,'en_attente')">En attente</button>
-      <button class="filter-tab" onclick="setFilter(this,'confirmee')">Confirmées</button>
-      <button class="filter-tab" onclick="setFilter(this,'livree')">Livrées</button>
-      <button class="filter-tab" onclick="setFilter(this,'annulee')">Annulées</button>
+      <button class="filter-tab" onclick="setFilter(this,'EN_ATTENTE')">En attente</button>
+      <button class="filter-tab" onclick="setFilter(this,'CONFIRMEE')">Confirmées</button>
+      <button class="filter-tab" onclick="setFilter(this,'RETIREE')">Livrées</button>
+      <button class="filter-tab" onclick="setFilter(this,'ANNULEE')">Annulées</button>
     </div>
     <div class="search-wrapper">
       <i class="ti ti-search"></i>
@@ -52,7 +52,7 @@
           <td class="text-muted">#{{ $cmd->id }}</td>
           <td class="fw-medium">{{ $cmd->pharmacie->nom ?? '—' }}</td>
           <td class="text-muted">{{ $cmd->created_at->format('d/m/Y') }}</td>
-          <td class="fw-semibold">{{ number_format($cmd->montant_total, 2) }} DA</td>
+          <td class="fw-semibold">{{ number_format($cmd->total, 0, ',', ' ') }} FCFA</td>
           <td>@include('client._badge_statut', ['statut' => $cmd->statut])</td>
           <td>
             <a href="#" class="btn-action">
@@ -75,6 +75,7 @@
 
 </main>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   let currentFilter = 'toutes';

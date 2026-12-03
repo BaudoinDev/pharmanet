@@ -138,6 +138,7 @@
   </div>
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   document.getElementById('fileInput')?.addEventListener('change', function() {

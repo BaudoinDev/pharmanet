@@ -131,20 +131,8 @@
 
     <!-- Logo -->
     <div class="panel-brand">
-      <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <clipPath id="pill-left-R">
-            <rect x="0" y="0" width="50" height="100"/>
-          </clipPath>
-        </defs>
-        <g transform="translate(50,50) rotate(-35) translate(-50,-50)">
-          <rect x="7" y="29" width="86" height="42" rx="21" fill="white" stroke="#111" stroke-width="6"/>
-          <rect x="7" y="29" width="86" height="42" rx="21" fill="#4ade80" clip-path="url(#pill-left-R)"/>
-          <line x1="50" y1="28" x2="50" y2="72" stroke="#111" stroke-width="5"/>
-          <rect x="7" y="29" width="86" height="42" rx="21" fill="none" stroke="#111" stroke-width="6"/>
-        </g>
-      </svg>
-      <span class="brand-name">Pharma<span>Net</span></span>
+      <img src="{{ asset('logo.png') }}" alt="PharmaNet"
+           style="height:36px;mix-blend-mode:multiply;filter:brightness(0) invert(1);">
     </div>
 
     <!-- Illustration -->
@@ -468,6 +456,7 @@
 
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   function togglePwd(id, icon) {

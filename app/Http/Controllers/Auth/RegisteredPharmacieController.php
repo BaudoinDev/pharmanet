@@ -32,11 +32,22 @@ class RegisteredPharmacieController extends Controller
             'numero_agrement' => ['nullable', 'string', 'max:100'],
             'logo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'garde'           => ['nullable', 'boolean'],
+            'latitude'        => ['nullable', 'numeric'],
+            'longitude'       => ['nullable', 'numeric'],
+            'documents'       => ['nullable', 'array', 'max:10'],
+            'documents.*'     => ['file', 'mimes:pdf,doc,docx', 'max:5120'],
         ]);
 
         $logoPath = null;
         if ($request->hasFile('logo')) {
             $logoPath = $request->file('logo')->store('logos', 'public');
+        }
+
+        $documentPaths = [];
+        if ($request->hasFile('documents')) {
+            foreach ($request->file('documents') as $doc) {
+                $documentPaths[] = $doc->store('documents', 'public');
+            }
         }
 
         $user = User::create([
@@ -55,6 +66,9 @@ class RegisteredPharmacieController extends Controller
             'logo'            => $logoPath,
             'garde'           => $request->boolean('garde'),
             'statut'          => 'en_attente',
+            'documents'       => $documentPaths ?: null,
+            'latitude'        => $request->filled('latitude')  ? (float) $request->latitude  : null,
+            'longitude'       => $request->filled('longitude') ? (float) $request->longitude : null,
         ]);
 
         event(new Registered($user));

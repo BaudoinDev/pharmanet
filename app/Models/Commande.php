@@ -2,29 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class Commande extends Model
+// Modèle de compatibilité — pointe vers la table renommée 'reservations'
+class Commande extends Reservation
 {
-    protected $fillable = [
-        'client_id',
-        'pharmacie_id',
-        'montant_total',
-        'statut',
-    ];
-
-    public function client()
-    {
-        return $this->belongsTo(Client::class);
-    }
-
-    public function pharmacie()
-    {
-        return $this->belongsTo(Pharmacie::class);
-    }
-
-    public function ligneCommandes()
-    {
-        return $this->hasMany(LigneCommande::class);
-    }
+    protected $table = 'reservations';
 }

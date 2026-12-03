@@ -116,6 +116,30 @@
       object-fit: cover; margin: 0 auto .5rem; border: 2px solid #e5e7eb;
     }
 
+    /* Documents upload */
+    .docs-upload-zone {
+      border: 2px dashed #d1d5db; border-radius: .75rem;
+      padding: 1.5rem; text-align: center; cursor: pointer;
+      transition: border-color .2s, background .2s; position: relative;
+    }
+    .docs-upload-zone:hover, .docs-upload-zone.drag-over {
+      border-color: #7ed957; background: #f0fdf4;
+    }
+    .docs-upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .docs-upload-zone i.zone-icon { font-size: 1.75rem; color: #9ca3af; margin-bottom: .35rem; display: block; }
+    .docs-upload-zone p { font-size: .8rem; color: #6b7280; margin: 0; }
+    .file-list { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-direction: column; gap: .4rem; }
+    .file-item {
+      display: flex; align-items: center; gap: .5rem;
+      background: #f8fafc; border: 1px solid #e5e7eb;
+      border-radius: .5rem; padding: .4rem .75rem; font-size: .8rem; color: #374151;
+    }
+    .file-item i { color: #7ed957; font-size: 1rem; flex-shrink: 0; }
+    .file-item .file-size { margin-left: auto; color: #9ca3af; font-size: .72rem; }
+    .file-item .remove-file { color: #ef4444; cursor: pointer; font-size: .9rem; flex-shrink: 0; margin-left: .25rem; }
+
     /* Garde toggle */
     .garde-toggle {
       display: flex; align-items: center; justify-content: space-between;
@@ -210,12 +234,6 @@
       <h1 class="form-title">Inscrire votre pharmacie</h1>
       <p class="form-subtitle">Tous les champs marqués <span style="color:#dc2626;">*</span> sont obligatoires.</p>
 
-      @if($errors->any())
-      <div class="alert-error">
-        <i class="ti ti-alert-circle"></i> {{ $errors->first() }}
-      </div>
-      @endif
-
       <form method="POST" action="{{ route('pharmacie.register.store') }}" enctype="multipart/form-data">
         @csrf
 
@@ -274,11 +292,29 @@
           @error('nom')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
 
-        <div class="mb-3">
+        <div class="mb-1">
           <label class="form-label">Adresse complète <span style="color:#dc2626;">*</span></label>
-          <input type="text" name="adresse" class="form-control @error('adresse') is-invalid @enderror"
-            value="{{ old('adresse') }}" placeholder="12 Avenue de la République, Abidjan" required>
-          @error('adresse')<div class="invalid-feedback">{{ $message }}</div>@enderror
+          <input type="text" name="adresse" id="adresse_pharmacie"
+            class="form-control @error('adresse') is-invalid @enderror"
+            value="{{ old('adresse') }}" placeholder="Commencez à taper l'adresse de la pharmacie…"
+            autocomplete="off" required>
+          <input type="hidden" name="latitude"  id="lat_pharmacie"  value="{{ old('latitude') }}">
+          <input type="hidden" name="longitude" id="lng_pharmacie"  value="{{ old('longitude') }}">
+          @error('adresse')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+          <div style="font-size:.75rem;color:#9ca3af;margin-top:.3rem;display:flex;align-items:center;gap:.3rem;">
+            <i class="ti ti-info-circle"></i>Sélectionnez une suggestion pour placer la pharmacie sur la carte.
+          </div>
+        </div>
+
+        <div style="border:1.5px solid #e5e7eb;border-radius:.75rem;overflow:hidden;margin-bottom:.75rem;">
+          <x-google-maps
+            id="pharmMap"
+            height="200px"
+            :showSearch="true"
+            inputId="adresse_pharmacie"
+            latInputId="lat_pharmacie"
+            lngInputId="lng_pharmacie"
+          />
         </div>
 
         <div class="mb-3">
@@ -291,7 +327,26 @@
           @error('numero_agrement')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
 
-        {{-- ── 3. Logo & Garde ── --}}
+        {{-- ── 3. Documents ── --}}
+        <div class="section-label">Documents justificatifs</div>
+
+        <div class="mb-3">
+          <label class="form-label">Pièces jointes <span style="color:#6b7280;font-weight:400;">(optionnel)</span></label>
+          <div class="docs-upload-zone" id="docsZone">
+            <input type="file" name="documents[]" id="docsInput"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              multiple>
+            <i class="ti ti-file-upload zone-icon"></i>
+            <p>Cliquez ou glissez vos fichiers ici<br>
+              <span style="font-size:.72rem;color:#9ca3af;">PDF, DOC, DOCX — max 5 Mo par fichier — 10 fichiers max</span>
+            </p>
+          </div>
+          <ul class="file-list" id="fileList"></ul>
+          @error('documents')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+          @error('documents.*')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+        </div>
+
+        {{-- ── 4. Logo & Garde ── --}}
         <div class="section-label">Configuration</div>
 
         <div class="mb-3">
@@ -342,6 +397,7 @@
 
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function togglePwd(id, icon) {
@@ -363,11 +419,68 @@ function previewLogo(input) {
   reader.readAsDataURL(input.files[0]);
 }
 
-// Drag & drop highlight
+// Logo drag & drop highlight
 const zone = document.getElementById('logoZone');
 zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = '#7ed957'; zone.style.background = '#f0fdf4'; });
 zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; zone.style.background = ''; });
 zone.addEventListener('drop', e => { zone.style.borderColor = ''; zone.style.background = ''; });
+
+// Documents multi-upload
+let selectedFiles = [];
+
+const docsInput = document.getElementById('docsInput');
+const docsZone  = document.getElementById('docsZone');
+const fileList  = document.getElementById('fileList');
+
+docsInput.addEventListener('change', () => mergeFiles(docsInput.files));
+
+docsZone.addEventListener('dragover', e => { e.preventDefault(); docsZone.classList.add('drag-over'); });
+docsZone.addEventListener('dragleave', () => docsZone.classList.remove('drag-over'));
+docsZone.addEventListener('drop', e => {
+  e.preventDefault();
+  docsZone.classList.remove('drag-over');
+  mergeFiles(e.dataTransfer.files);
+});
+
+function mergeFiles(incoming) {
+  const allowed = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  Array.from(incoming).forEach(f => {
+    if (selectedFiles.length >= 10) return;
+    if (!allowed.includes(f.type) && !f.name.match(/\.(pdf|docx?)$/i)) return;
+    if (!selectedFiles.find(x => x.name === f.name && x.size === f.size)) {
+      selectedFiles.push(f);
+    }
+  });
+  syncInput();
+  renderFileList();
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx, 1);
+  syncInput();
+  renderFileList();
+}
+
+function syncInput() {
+  const dt = new DataTransfer();
+  selectedFiles.forEach(f => dt.items.add(f));
+  docsInput.files = dt.files;
+}
+
+function renderFileList() {
+  fileList.innerHTML = '';
+  selectedFiles.forEach((f, i) => {
+    const ext  = f.name.split('.').pop().toUpperCase();
+    const icon = ext === 'PDF' ? 'ti-file-type-pdf' : 'ti-file-type-doc';
+    const size = f.size < 1024*1024
+      ? (f.size/1024).toFixed(0) + ' Ko'
+      : (f.size/1024/1024).toFixed(1) + ' Mo';
+    const li = document.createElement('li');
+    li.className = 'file-item';
+    li.innerHTML = `<i class="ti ${icon}"></i><span>${f.name}</span><span class="file-size">${size}</span><i class="ti ti-x remove-file" onclick="removeFile(${i})" title="Retirer"></i>`;
+    fileList.appendChild(li);
+  });
+}
 </script>
 </body>
 </html>

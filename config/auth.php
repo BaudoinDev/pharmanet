@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        'pharmacie_staff' => [
+            'driver'   => 'session',
+            'provider' => 'utilisateurs_pharmacie',
+        ],
     ],
 
     /*
@@ -64,13 +69,13 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model'  => env('AUTH_MODEL', User::class),
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'utilisateurs_pharmacie' => [
+            'driver' => 'eloquent',
+            'model'  => App\Models\UtilisateurPharmacie::class,
+        ],
     ],
 
     /*

@@ -16,25 +16,12 @@ class ClientController extends Controller
 
     public function dashboard()
     {
-        $client   = $this->client();
-        $commandes = $client ? $client->commandes()->with('pharmacie')->latest()->take(5)->get() : collect();
-
-        $stats = [
-            'total'       => $client ? $client->commandes()->count() : 0,
-            'en_attente'  => $client ? $client->commandes()->where('statut', 'en_attente')->count() : 0,
-            'terminees'   => $client ? $client->commandes()->where('statut', 'livree')->count() : 0,
-            'ordonnances' => 0,
-        ];
-
-        return view('client.dashbordClient', compact('stats', 'commandes'));
+        return app(ProfileController::class)->dashboard();
     }
 
     public function commandes()
     {
-        $client   = $this->client();
-        $commandes = $client ? $client->commandes()->with('pharmacie')->latest()->paginate(10) : collect();
-
-        return view('client.commandes', compact('commandes'));
+        return redirect()->route('client.reservations.index', request()->query());
     }
 
     public function ordonnances()

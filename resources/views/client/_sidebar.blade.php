@@ -19,8 +19,8 @@
         </a>
       </li>
       <li>
-        <a href="{{ route('client.commandes') }}" class="nav-link {{ ($active ?? '') === 'commandes' ? 'active' : '' }}">
-          <i class="ti ti-shopping-bag"></i> Mes Commandes
+        <a href="{{ route('client.reservations.index') }}" class="nav-link {{ ($active ?? '') === 'reservations' ? 'active' : '' }}">
+          <i class="ti ti-calendar-check"></i> Mes Réservations
         </a>
       </li>
       <li>

@@ -44,6 +44,7 @@ return new class extends Migration
 
             // Supprimer les doublons (garder uniquement le canonique)
             if ($canonicalId !== $med->id) {
+                DB::table('ligne_commandes')->where('medicament_id', $med->id)->update(['medicament_id' => $canonicalId]);
                 DB::table('medicaments')->where('id', $med->id)->delete();
             }
         });

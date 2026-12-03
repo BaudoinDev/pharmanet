@@ -46,7 +46,7 @@
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-shopping-bag" style="color:#5ab832;"></i></div>
-        <div><p class="stat-label">Commandes totales</p><h3 class="stat-value">{{ $stats['commandes_total'] }}</h3></div>
+        <div><p class="stat-label">Réservations totales</p><h3 class="stat-value">{{ $stats['commandes_total'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
@@ -71,12 +71,12 @@
 
   <div class="row g-3">
 
-    <!-- Commandes récentes -->
+    <!-- Réservations récentes -->
     <div class="col-12 col-lg-8">
       <div class="card-white">
         <div class="d-flex align-items-center justify-content-between mb-3">
-          <h6 class="fw-bold mb-0">Commandes récentes</h6>
-          <a href="{{ route('pharmacie.commandes') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">Voir tout →</a>
+          <h6 class="fw-bold mb-0">Réservations récentes</h6>
+          <a href="{{ route('pharmacie.reservations.index') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">Voir tout →</a>
         </div>
         <table class="table-clean">
           <thead>
@@ -93,9 +93,9 @@
             <tr>
               <td><span style="font-family:monospace;font-size:.8rem;">#{{ str_pad($cmd->id, 4, '0', STR_PAD_LEFT) }}</span></td>
               <td>{{ $cmd->client->prenom ?? '—' }} {{ $cmd->client->nom ?? '' }}</td>
-              <td class="fw-semibold">{{ number_format($cmd->montant_total ?? 0, 0, ',', ' ') }} FCFA</td>
+              <td class="fw-semibold">{{ number_format($cmd->total, 0, ',', ' ') }} FCFA</td>
               <td style="font-size:.8rem;color:#6b7280;">{{ $cmd->created_at->format('d/m/Y') }}</td>
-              <td><span class="badge-statut badge-{{ $cmd->statut }}">{{ ucfirst(str_replace('_', ' ', $cmd->statut)) }}</span></td>
+              <td><x-reservation-status :statut="$cmd->statut" /></td>
             </tr>
             @empty
             <tr><td colspan="5" class="empty-cell">
@@ -164,6 +164,7 @@
   </div>
 </div>
 
+  @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function dashUpdateFile(input) {

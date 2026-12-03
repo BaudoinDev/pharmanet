@@ -1,8 +1,8 @@
 @php
-  $notifCount    = $pharmacie->commandes()->where('statut', 'en_attente')->count();
+  $notifCount    = $pharmacie->commandes()->where('statut', \App\Models\Reservation::STATUT_EN_ATTENTE)->count();
   $notifRecentes = $pharmacie->commandes()
       ->with('client')
-      ->where('statut', 'en_attente')
+      ->where('statut', \App\Models\Reservation::STATUT_EN_ATTENTE)
       ->latest()
       ->take(5)
       ->get();
@@ -40,7 +40,7 @@
         </div>
 
         @forelse($notifRecentes as $cmd)
-        <a href="{{ route('pharmacie.commandes') }}" class="notif-item">
+        <a href="{{ route('pharmacie.reservations.index') }}" class="notif-item">
           <div class="notif-icon" style="background:#fff7ed;">
             <i class="ti ti-shopping-bag" style="color:#ea580c;"></i>
           </div>
@@ -50,7 +50,7 @@
             </div>
             <div class="text-muted" style="font-size:.75rem;">
               {{ $cmd->client->prenom ?? '' }} {{ $cmd->client->nom ?? 'Client inconnu' }}
-              · {{ number_format($cmd->montant_total ?? 0, 0, ',', ' ') }} FCFA
+              · {{ number_format($cmd->total, 0, ',', ' ') }} FCFA
             </div>
             <div style="font-size:.72rem;color:#9ca3af;margin-top:.1rem;">
               {{ $cmd->created_at->diffForHumans() }}
@@ -68,8 +68,8 @@
         @endforelse
 
         <div class="notif-footer">
-          <a href="{{ route('pharmacie.commandes') }}" style="font-size:.8rem;color:var(--green-dark);font-weight:600;text-decoration:none;">
-            Voir toutes les commandes →
+          <a href="{{ route('pharmacie.reservations.index') }}" style="font-size:.8rem;color:var(--green-dark);font-weight:600;text-decoration:none;">
+            Voir toutes les réservations →
           </a>
         </div>
       </div>
