@@ -11,7 +11,7 @@ class ClientController extends Controller
 {
     private function client()
     {
-        return \App\Models\Client::where('email', Auth::user()->email)->first();
+        return Auth::user()->client;
     }
 
     public function dashboard()

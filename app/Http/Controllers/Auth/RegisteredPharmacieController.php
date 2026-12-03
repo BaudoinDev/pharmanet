@@ -46,7 +46,7 @@ class RegisteredPharmacieController extends Controller
         $documentPaths = [];
         if ($request->hasFile('documents')) {
             foreach ($request->file('documents') as $doc) {
-                $documentPaths[] = $doc->store('documents', 'public');
+                $documentPaths[] = $doc->store('documents', 'private_documents');
             }
         }
 

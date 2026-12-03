@@ -138,7 +138,7 @@
             @endif
           </div>
           <div class="d-flex gap-2">
-            <a href="{{ asset('storage/' . $ord->fichier_path) }}" target="_blank"
+            <a href="{{ route('documents.ordonnance', $ord) }}" target="_blank"
                class="action-btn blue" style="font-size:.8rem;padding:.4rem .9rem;">
               <i class="ti ti-eye"></i> Voir
             </a>

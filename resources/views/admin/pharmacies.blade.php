@@ -328,8 +328,8 @@
           'email'     => $pharmacie->user->email ?? null,
           'created'   => $pharmacie->created_at->format('d/m/Y'),
           'logo'      => $pharmacie->logo ? asset('storage/'.$pharmacie->logo) : null,
-          'documents' => $pharmacie->documents ?? [],
-        ]) !!}</script>
+          'documents' => collect($pharmacie->documents ?? [])->map(fn ($path, $index) => ['name' => basename($path), 'url' => route('documents.pharmacie', [$pharmacie, $index])])->values()->all(),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) !!}</script>
 
         @empty
         <tr id="emptyRow">
@@ -391,6 +391,7 @@
 
   @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('components.safe-dom')
 <script>
 let currentFilter = 'toutes';
 
@@ -441,7 +442,7 @@ function openDetails(id) {
   // Logo
   const logoWrap = document.getElementById('modal-logo-wrap');
   logoWrap.innerHTML = d.logo
-    ? `<img src="${d.logo}" style="width:44px;height:44px;border-radius:.5rem;object-fit:cover;border:1px solid #e9ecef;">`
+    ? `<img src="${PNSafe.text(PNSafe.url(d.logo))}" style="width:44px;height:44px;border-radius:.5rem;object-fit:cover;border:1px solid #e9ecef;">`
     : `<div style="width:44px;height:44px;border-radius:.5rem;background:#f1f5f9;display:flex;align-items:center;justify-content:center;"><i class="ti ti-building-store" style="color:#9ca3af;font-size:1.2rem;"></i></div>`;
 
   // Documents
@@ -449,12 +450,12 @@ function openDetails(id) {
   const docsList    = document.getElementById('modal-docs-list');
   if (d.documents && d.documents.length > 0) {
     docsSection.style.display = '';
-    docsList.innerHTML = d.documents.map(path => {
-      const name = path.split('/').pop();
+    docsList.innerHTML = d.documents.map(doc => {
+      const name = String(doc.name ?? 'Document');
       const ext  = name.split('.').pop().toUpperCase();
       const icon = ext === 'PDF' ? 'ti-file-type-pdf' : 'ti-file-type-doc';
-      const url  = '/storage/' + path;
-      return `<a href="${url}" target="_blank" class="doc-link"><i class="ti ${icon}"></i>${name}</a>`;
+      const url = PNSafe.url(doc.url);
+      return `<a href="${PNSafe.text(url)}" target="_blank" class="doc-link"><i class="ti ${icon}"></i>${PNSafe.text(name)}</a>`;
     }).join('');
   } else {
     docsSection.style.display = 'none';

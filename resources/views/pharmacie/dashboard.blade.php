@@ -166,12 +166,13 @@
 
   @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('components.safe-dom')
 <script>
 function dashUpdateFile(input) {
   if (!input.files || !input.files[0]) return;
   document.getElementById('dashUploadIcon').className = 'ti ti-file-check';
   document.getElementById('dashUploadIcon').style.color = '#7ed957';
-  document.getElementById('dashUploadText').innerHTML = '<strong>' + input.files[0].name + '</strong><br><span style="font-size:.72rem;color:#9ca3af;">' + (input.files[0].size/1024).toFixed(1) + ' Ko</span>';
+  document.getElementById('dashUploadText').innerHTML = '<strong>' + PNSafe.text(input.files[0].name) + '</strong><br><span style="font-size:.72rem;color:#9ca3af;">' + (input.files[0].size/1024).toFixed(1) + ' Ko</span>';
 }
 const ddz = document.getElementById('dashDropZone');
 ddz.addEventListener('dragover', e => { e.preventDefault(); ddz.style.borderColor='#7ed957'; ddz.style.background='#f0fdf4'; });

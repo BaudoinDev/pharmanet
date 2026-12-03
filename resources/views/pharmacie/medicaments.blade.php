@@ -396,6 +396,7 @@
     <div class="modal-content" style="border-radius:1rem;border:none;">
       <div class="modal-body p-4">
         <h5 class="fw-bold mb-3">Modifier le médicament</h5>
+        <p class="small text-muted">Pour une fiche partagée avec une autre pharmacie, seuls le prix et le stock de votre pharmacie peuvent être modifiés.</p>
         <form method="POST" id="editMedForm">
           @csrf @method('PUT')
           <div class="row g-2">
@@ -472,13 +473,14 @@
 
   @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('components.safe-dom')
 <script>
 function updateFileName(input) {
   if (input.files && input.files[0]) {
     document.getElementById('uploadIcon').className = 'ti ti-file-check';
     document.getElementById('uploadIcon').style.color = '#7ed957';
     document.getElementById('uploadText').innerHTML =
-      '<strong>' + input.files[0].name + '</strong><br>' +
+      '<strong>' + PNSafe.text(input.files[0].name) + '</strong><br>' +
       '<span style="font-size:.72rem;color:#9ca3af;">' + (input.files[0].size / 1024).toFixed(1) + ' Ko</span>';
   }
 }

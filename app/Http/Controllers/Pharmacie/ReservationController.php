@@ -8,6 +8,7 @@ use App\Models\Vente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ReservationController extends Controller
 {
@@ -54,7 +55,7 @@ class ReservationController extends Controller
     public function show(Reservation $reservation)
     {
         $pharmacie = $this->pharmacie();
-        abort_if($reservation->pharmacie_id !== $pharmacie->id, 403);
+        Gate::authorize('update', $reservation);
 
         $reservation->load(['client', 'details.medicament', 'ordonnance', 'vente']);
 
@@ -63,7 +64,7 @@ class ReservationController extends Controller
 
     public function confirm(Reservation $reservation)
     {
-        abort_if($reservation->pharmacie_id !== $this->pharmacie()->id, 403);
+        Gate::authorize('update', $reservation);
 
         if ($reservation->confirmer()) {
             return back()->with('success', "Réservation {$reservation->numero_reservation} confirmée.");
@@ -74,7 +75,7 @@ class ReservationController extends Controller
 
     public function markReady(Reservation $reservation)
     {
-        abort_if($reservation->pharmacie_id !== $this->pharmacie()->id, 403);
+        Gate::authorize('update', $reservation);
 
         if ($reservation->marquerPrete()) {
             return back()->with('success', "Réservation {$reservation->numero_reservation} marquée comme prête.");
@@ -86,7 +87,7 @@ class ReservationController extends Controller
     public function complete(Request $request, Reservation $reservation)
     {
         $pharmacie = $this->pharmacie();
-        abort_if($reservation->pharmacie_id !== $pharmacie->id, 403);
+        Gate::authorize('update', $reservation);
 
         $request->validate([
             'mode_paiement' => 'required|in:ESPECES,CARTE,MOBILE_MONEY',
@@ -136,7 +137,7 @@ class ReservationController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', 'Erreur lors de la finalisation : ' . $e->getMessage());
+            return back()->with('error', 'Erreur lors de la finalisation. Réessayez plus tard.');
         }
     }
 }

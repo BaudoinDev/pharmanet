@@ -50,7 +50,8 @@ class DatabaseMigrationTest extends TestCase
         $this->assertDatabaseHas('detail_reservations', ['reservation_id' => $orderId, 'medicament_id' => $canonicalId, 'nom_medicament' => 'Médicament Test', 'quantite' => 2, 'sous_total' => 2500]);
         $this->assertDatabaseCount('medicaments', 1);
 
-        $this->artisan('migrate:rollback', ['--force' => true, '--step' => 1])->assertSuccessful();
+        $migration = require database_path('migrations/2026_05_19_100002_drop_montant_total_from_reservations_table.php');
+        $migration->down();
         $this->assertDatabaseHas('reservations', ['id' => $orderId, 'montant_total' => 2500, 'total' => 2500]);
     }
 }

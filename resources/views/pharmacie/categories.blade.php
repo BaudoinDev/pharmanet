@@ -95,12 +95,16 @@
           {{ $cat->mes_medicaments }} médicament{{ $cat->mes_medicaments > 1 ? 's' : '' }}
         </span>
         <div class="cat-actions">
+          @can('update', $cat)
           <button class="cat-btn edit"
             onclick="openEditCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ json_encode($cat->description ?? '') }})"
             title="Modifier"><i class="ti ti-edit"></i></button>
+          @endcan
+          @can('delete', $cat)
           <button class="cat-btn del"
             onclick="confirmDeleteCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ $cat->total_medicaments }})"
             title="Supprimer"><i class="ti ti-trash"></i></button>
+          @endcan
         </div>
       </div>
       @endforeach

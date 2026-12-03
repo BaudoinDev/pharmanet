@@ -11,7 +11,8 @@ use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Gate;
+use App\Services\Payments\ConfirmPayment;
 use Illuminate\Support\Facades\Storage;
 
 class ReservationController extends Controller
@@ -36,7 +37,7 @@ class ReservationController extends Controller
     {
         $client = $this->client();
 
-        abort_if($reservation->client_id !== $client->id, 403);
+        Gate::authorize('view', $reservation);
 
         $reservation->load(['pharmacie', 'details.medicament', 'ordonnance']);
 
@@ -100,7 +101,7 @@ class ReservationController extends Controller
             $reservation->update(['sous_total' => $total, 'total' => $total]);
 
             if ($avecOrdonnance) {
-                $path = $request->file('ordonnance')->store('ordonnances', 'public');
+                $path = $request->file('ordonnance')->store('ordonnances', 'private_documents');
 
                 Ordonnance::create([
                     'reservation_id' => $reservation->id,
@@ -122,82 +123,26 @@ class ReservationController extends Controller
         }
     }
 
-    public function payer(Request $request, Reservation $reservation)
+    public function preparePayment(Reservation $reservation, ConfirmPayment $payments)
     {
-        $client = $this->client();
-        abort_if($reservation->client_id !== $client->id, 403);
+        Gate::authorize('pay', $reservation);
 
-        if ($reservation->statut !== Reservation::STATUT_PRETE) {
-            return response()->json(['error' => 'La réservation n\'est pas encore prête.'], 422);
-        }
+        return response()->json($payments->prepare($reservation));
+    }
 
-        if ($reservation->estPayee()) {
-            return response()->json(['error' => 'Cette réservation a déjà été payée.'], 422);
-        }
+    public function payer(Request $request, Reservation $reservation, ConfirmPayment $payments)
+    {
+        Gate::authorize('pay', $reservation);
+        $validated = $request->validate(['transaction_id' => ['required', 'string', 'max:100', 'regex:/\A[A-Za-z0-9_-]+\z/']]);
+        $payments->confirm($validated['transaction_id'], $reservation->id);
 
-        $transactionId = $request->input('transaction_id');
-        if (!$transactionId) {
-            return response()->json(['error' => 'Identifiant de transaction manquant.'], 422);
-        }
-
-        // Vérification côté serveur auprès de l'API KKiaPay
-        $privateKey = config('services.kkiapay.private_key');
-        $response = Http::withHeaders(['x-private-key' => $privateKey])
-            ->get("https://api.kkiapay.me/api/v1/transactions/{$transactionId}/verify");
-
-        \Illuminate\Support\Facades\Log::info('KKiaPay verify', [
-            'transaction_id' => $transactionId,
-            'http_status'    => $response->status(),
-            'body'           => $response->body(),
-        ]);
-
-        if (!$response->successful()) {
-            $reservation->update([
-                'paiement_statut'         => Reservation::PAIEMENT_ECHOUEE,
-                'kkiapay_transaction_id'  => $transactionId,
-            ]);
-            return response()->json(['error' => 'Impossible de vérifier le paiement (HTTP ' . $response->status() . ').'], 502);
-        }
-
-        $data = $response->json();
-
-        // KKiaPay peut envelopper la réponse dans data.status ou la mettre directement dans status
-        $status = $data['status'] ?? ($data['data']['status'] ?? '');
-
-        $statutsSuccess = ['SUCCESS', 'COMPLETE', 'COMPLETED'];
-        if (!in_array(strtoupper($status), $statutsSuccess)) {
-            $reservation->update([
-                'paiement_statut'         => Reservation::PAIEMENT_ECHOUEE,
-                'kkiapay_transaction_id'  => $transactionId,
-            ]);
-            return response()->json(['error' => "Paiement non confirmé par KKiaPay (statut : {$status})."], 422);
-        }
-
-        // Vérifier que le montant correspond (tolérance 5 FCFA pour les frais/arrondis)
-        $montantAttendu = (int) round($reservation->total);
-        $montantRecu    = (int) ($data['amount'] ?? $data['data']['amount'] ?? 0);
-
-        if ($montantRecu > 0 && abs($montantRecu - $montantAttendu) > 5) {
-            $reservation->update([
-                'paiement_statut'        => Reservation::PAIEMENT_ECHOUEE,
-                'kkiapay_transaction_id' => $transactionId,
-            ]);
-            return response()->json(['error' => "Montant incorrect : attendu {$montantAttendu} FCFA, reçu {$montantRecu} FCFA."], 422);
-        }
-
-        $reservation->update([
-            'paiement_statut'        => Reservation::PAIEMENT_PAYEE,
-            'kkiapay_transaction_id' => $transactionId,
-            'paiement_date'          => now(),
-        ]);
-
-        return response()->json(['success' => true, 'message' => 'Paiement confirmé !']);
+        return response()->json(['success' => true, 'message' => 'Paiement confirmé.']);
     }
 
     public function cancel(Request $request, Reservation $reservation)
     {
         $client = $this->client();
-        abort_if($reservation->client_id !== $client->id, 403);
+        Gate::authorize('cancel', $reservation);
 
         if (!$reservation->peutEtreAnnulee()) {
             return back()->with('error', 'Cette réservation ne peut plus être annulée.');

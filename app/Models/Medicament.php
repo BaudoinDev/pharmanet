@@ -14,6 +14,8 @@ class Medicament extends Model
         'prescription_obligatoire',
     ];
 
+    protected $casts = ['prescription_obligatoire' => 'boolean'];
+
     public function categorie()
     {
         return $this->belongsTo(Categorie::class);

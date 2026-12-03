@@ -75,17 +75,33 @@ const PNToast = (() => {
     const t = document.createElement('div');
     t.className = 'pn-toast';
 
-    const iconClass = ICONS[type] || ICONS.default;
-    t.innerHTML = `
-      <div class="pn-toast-icon ${type}">
-        <i class="${iconClass}"></i>
-      </div>
-      <div class="pn-toast-body">
-        <div class="pn-toast-title">${title}</div>
-        ${msg ? `<p class="pn-toast-msg">${msg}</p>` : ''}
-      </div>
-      <button class="pn-toast-close" onclick="PNToast.close(this.closest('.pn-toast'))">&times;</button>
-    `;
+    const kind = Object.prototype.hasOwnProperty.call(ICONS, type) ? type : 'default';
+    t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    const icon = document.createElement('div');
+    icon.className = 'pn-toast-icon ' + kind;
+    const glyph = document.createElement('i');
+    glyph.className = ICONS[kind];
+    glyph.setAttribute('aria-hidden', 'true');
+    icon.appendChild(glyph);
+    const body = document.createElement('div');
+    body.className = 'pn-toast-body';
+    const heading = document.createElement('div');
+    heading.className = 'pn-toast-title';
+    heading.textContent = String(title ?? '');
+    body.appendChild(heading);
+    if (msg) {
+      const message = document.createElement('p');
+      message.className = 'pn-toast-msg';
+      message.textContent = String(msg);
+      body.appendChild(message);
+    }
+    const closeButton = document.createElement('button');
+    closeButton.className = 'pn-toast-close';
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', 'Fermer la notification');
+    closeButton.textContent = '×';
+    closeButton.addEventListener('click', () => close(t));
+    t.append(icon, body, closeButton);
 
     container.appendChild(t);
 

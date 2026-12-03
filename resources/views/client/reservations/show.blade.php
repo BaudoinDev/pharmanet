@@ -163,7 +163,7 @@
               @endif
             @endif
           </div>
-          <a href="{{ asset('storage/' . $reservation->ordonnance->fichier_path) }}"
+          <a href="{{ route('documents.ordonnance', $reservation->ordonnance) }}"
              target="_blank" class="btn-action" title="Voir l'ordonnance">
             <i class="ti ti-external-link"></i>
           </a>
@@ -271,74 +271,46 @@
 
 @if($reservation->statut === 'PRETE' && !$reservation->estPayee())
 <script>
-const KKIAPAY_PUBLIC_KEY = '{{ config('services.kkiapay.public_key') }}';
-const KKIAPAY_SANDBOX    = {{ config('services.kkiapay.sandbox') ? 'true' : 'false' }};
-const RESERVATION_ID     = {{ $reservation->id }};
-const RESERVATION_TOTAL  = {{ (int) round($reservation->total) }};
-const PAYER_URL          = '{{ route('client.reservations.payer', $reservation) }}';
-const CSRF_TOKEN         = '{{ csrf_token() }}';
+const KKIAPAY_PUBLIC_KEY = @js(config('services.kkiapay.public_key'));
+const KKIAPAY_SANDBOX = @js((bool) config('services.kkiapay.sandbox'));
+const PREPARE_URL = @js(route('client.reservations.payment.prepare', $reservation));
+const PAYER_URL = @js(route('client.reservations.payer', $reservation));
+const CSRF_TOKEN = @js(csrf_token());
 
+function paymentMessage(message) {
+  let box = document.getElementById('payment-message');
+  if (!box) { box = document.createElement('p'); box.id = 'payment-message'; box.setAttribute('role', 'alert'); document.getElementById('btnPay').after(box); }
+  box.textContent = message;
+}
 function resetBtn() {
   const btn = document.getElementById('btnPay');
-  if (!btn) return;
-  btn.disabled = false;
-  btn.innerHTML = '<i class="ti ti-brand-mastercard"></i> Payer avec KKiaPay';
+  if (btn) { btn.disabled = false; btn.textContent = 'Payer avec KKiaPay'; }
 }
-
-function lancerPaiement() {
+async function paymentRequest(url, body = {}) {
+  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN, 'Accept': 'application/json' }, body: JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || 'Le paiement ne peut pas encore être confirmé.');
+  return data;
+}
+async function lancerPaiement() {
   const btn = document.getElementById('btnPay');
   btn.disabled = true;
-  btn.innerHTML = '<i class="ti ti-loader-2" style="animation:spin 1s linear infinite;display:inline-block;"></i> Ouverture…';
-
-  openKkiapayWidget({
-    amount:   RESERVATION_TOTAL,
-    api_key:  KKIAPAY_PUBLIC_KEY,
-    sandbox:  KKIAPAY_SANDBOX,
-    name:     '{{ $reservation->client->prenom }} {{ $reservation->client->nom }}',
-    data:     'reservation_id=' + RESERVATION_ID,
-  });
-}
-
-addSuccessListener(async function(response) {
-  console.log('[KKiaPay] Succès reçu :', response);
-  const transactionId = response.transactionId;
-
+  btn.textContent = 'Ouverture…';
+  paymentMessage('');
   try {
-    const res = await fetch(PAYER_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': CSRF_TOKEN,
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({ transaction_id: transactionId }),
-    });
-
-    const data = await res.json();
-    console.log('[KKiaPay] Réponse serveur :', data);
-
-    if (res.ok && data.success) {
-      location.reload();
-    } else {
-      alert(data.error || 'Erreur lors de la confirmation du paiement.');
-      resetBtn();
-    }
-  } catch(e) {
-    console.error('[KKiaPay] Erreur réseau :', e);
-    alert('Paiement peut-être effectué — rechargez la page pour vérifier.');
-    resetBtn();
-  }
-});
-
-addFailedListener(function(response) {
-  console.log('[KKiaPay] Échec :', response);
-  resetBtn();
-});
-
-// Réactiver le bouton si l'utilisateur ferme le widget sans payer
-if (typeof addCloseListener === 'function') {
-  addCloseListener(function() { resetBtn(); });
+    if (!KKIAPAY_PUBLIC_KEY || typeof openKkiapayWidget !== 'function') throw new Error('Le paiement en ligne est momentanément indisponible.');
+    const prepared = await paymentRequest(PREPARE_URL);
+    openKkiapayWidget({ amount: prepared.amount, key: KKIAPAY_PUBLIC_KEY, sandbox: KKIAPAY_SANDBOX, name: @js($reservation->client->prenom.' '.$reservation->client->nom), data: prepared.data });
+  } catch (error) { paymentMessage(error.message); resetBtn(); }
 }
+if (typeof addSuccessListener === 'function') addSuccessListener(async response => {
+  try {
+    const data = await paymentRequest(PAYER_URL, { transaction_id: response.transactionId });
+    if (data.success) location.reload();
+  } catch (error) { paymentMessage(error.message + ' Si vous avez été débité, ne payez pas une seconde fois et contactez la pharmacie.'); resetBtn(); }
+});
+if (typeof addFailedListener === 'function') addFailedListener(() => { paymentMessage('Le paiement n’a pas abouti.'); resetBtn(); });
+if (typeof addCloseListener === 'function') addCloseListener(resetBtn);
 </script>
 @endif
 

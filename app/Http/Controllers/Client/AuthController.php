@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AdresseClient;
 use App\Models\Client;
 use App\Models\User;
@@ -91,29 +92,18 @@ class AuthController extends Controller
         return view('client.auth.connexion');
     }
 
-    public function connexion(Request $request): RedirectResponse
+    public function connexion(LoginRequest $request): RedirectResponse
     {
-        $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        $request->authenticate();
+        if (Auth::user()->role !== 'client') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        if (Auth::attempt(
-            ['email' => $request->email, 'password' => $request->password],
-            $request->boolean('remember')
-        )) {
-            if (Auth::user()->role !== 'client') {
-                Auth::logout();
-                $request->session()->invalidate();
-                return back()->withErrors(['email' => 'Ce compte n\'appartient pas à un espace client.'])->onlyInput('email');
-            }
-
-            $request->session()->regenerate();
-            return redirect()->route('client.dashboard');
+            return back()->withErrors(['email' => 'Ce compte n’appartient pas à un espace client.'])->onlyInput('email');
         }
+        $request->session()->regenerate();
 
-        return back()
-            ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
-            ->onlyInput('email');
+        return redirect()->route('client.dashboard');
     }
 }

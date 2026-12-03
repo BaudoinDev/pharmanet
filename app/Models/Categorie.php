@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Categorie extends Model
 {
     protected $fillable = [
+        'created_by_pharmacie_id',
         'nom',
         'description',
     ];

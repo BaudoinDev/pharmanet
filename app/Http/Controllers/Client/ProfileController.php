@@ -17,9 +17,7 @@ class ProfileController extends Controller
 {
     private function client()
     {
-        return \App\Models\Client::where('user_id', Auth::id())
-            ->orWhere('email', Auth::user()->email)
-            ->first();
+        return Auth::user()->client;
     }
 
     public function dashboard(): View

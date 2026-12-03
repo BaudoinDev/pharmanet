@@ -45,11 +45,42 @@ inscriptions client/pharmacie, le profil et les tableaux de bord.
 
 Sans clé Google Maps, l’inscription et le profil restent accessibles : le
 géocodage est facultatif. Configurer `GOOGLE_MAPS_API_KEY` pour l’activer, avec
-les restrictions adaptées à son usage. KKiaPay utilise `KKIAPAY_PUBLIC_KEY`,
-`KKIAPAY_PRIVATE_KEY` et `KKIAPAY_SANDBOX` ; ne pas effectuer de paiements réels
-avant les corrections et validations de sécurité prévues en phase 2.
+les restrictions adaptées à son usage. La configuration KKiaPay et les
+validations nécessaires avant activation sont décrites dans la section phase 2.
 
 Les anciennes URL `/client/commandes` et `/pharmacie/commandes` redirigent vers
 les réservations. Les tableaux de bord affichent les statuts actuels, `total`
 et les montants en FCFA. La refonte mobile et l’achèvement du traitement des
 ordonnances restent prévus dans les phases suivantes.
+
+
+## Sécurité de la phase 2
+
+Exécuter `php artisan migrate` pour ajouter les états de compte, les références
+de paiement et le registre des transactions vérifiées. La migration refuse les
+transactions déjà payées réutilisées : les réconcilier avant de poursuivre.
+
+Configurer les quatre clés KKiaPay de `.env.example`, dont `KKIAPAY_SECRET_KEY`
+pour la vérification serveur et `KKIAPAY_WEBHOOK_SECRET` pour le secret hash du
+webhook. Le callback navigateur et le webhook utilisent la même vérification
+serveur, avec montant strict en XOF, référence propre à la réservation et
+unicité de transaction. Le mode sandbox s’applique aussi au serveur.
+
+Les nouveaux justificatifs et ordonnances sont stockés sur le disque
+`private_documents`. Pour les fichiers existants, lancer d’abord
+`php artisan documents:privatize` (inventaire), puis
+`php artisan documents:privatize --apply`. La copie privée est vérifiée par
+empreinte SHA-256 avant suppression de la copie publique. Les anciens liens
+publics ne sont plus utilisés ; le téléchargement impose une autorisation.
+La commande est relançable ; une copie différente ou un fichier manquant est
+signalé sans écrasement. Sauvegarder les fichiers avant toute opération.
+
+Une suspension utilisateur ferme sa session au prochain accès et empêche une
+nouvelle connexion. Une pharmacie non acceptée ne peut pas muter son catalogue
+ni ses réservations. L’administrateur peut changer un état de compte via
+`PATCH /admin/utilisateurs/{user}/statut` avec `status=actif|suspendu`.
+Les catégories historiques sans créateur restent administrées par les admins.
+
+Les contrôles automatisés ne remplacent pas un paiement de recette sur le
+compte sandbox réel. Un paiement reçu après expiration doit être rapproché
+manuellement ; aucun remboursement automatique n’est déclenché.

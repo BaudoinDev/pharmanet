@@ -644,6 +644,7 @@
 
   @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('components.safe-dom')
 <script>
 const SEARCH_URL = '{{ route('recherche') }}';
 
@@ -748,7 +749,7 @@ function renderResults(q, results) {
   if (results.length === 0) {
     grid.innerHTML = `<div class="no-results" style="grid-column:1/-1;">
       <i class="ti ti-mood-sad"></i>
-      Aucun médicament trouvé pour "<strong>${q}</strong>".<br>
+      Aucun médicament trouvé pour "<strong>${PNSafe.text(q)}</strong>".<br>
       <span style="font-size:.85rem;">Essayez un autre nom ou vérifiez l'orthographe.</span>
     </div>`;
     section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -760,6 +761,7 @@ function renderResults(q, results) {
 }
 
 function buildCard(r) {
+  r = { ...r, medicament_id: PNSafe.id(r.medicament_id), pharmacie_id: PNSafe.id(r.pharmacie_id), prix: Number.isFinite(Number(r.prix)) ? Number(r.prix) : 0 };
   const prescriptionBadge = r.prescription
     ? `<span class="badge-prescription"><i class="ti ti-alert-circle"></i> Ordonnance</span>` : '';
 
@@ -776,7 +778,7 @@ function buildCard(r) {
   }
 
   const logoHtml = r.logo
-    ? `<img src="${r.logo}" alt="${r.pharmacie_nom}">`
+    ? `<img src="${PNSafe.text(PNSafe.url(r.logo))}" alt="${PNSafe.text(r.pharmacie_nom)}">`
     : `<i class="ti ti-building-store"></i>`;
 
   let distanceBadge = '';
@@ -792,12 +794,8 @@ function buildCard(r) {
     ? `${Number(r.prix).toLocaleString('fr-FR')} <span>FCFA</span>`
     : `<span style="color:#94a3b8;">Prix non renseigné</span>`;
 
-  const safeMedNom   = (r.medicament_nom  || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  const safePharmNom = (r.pharmacie_nom   || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  const addBtn = r.disponible
-    ? `<button class="btn-ajouter" onclick="addToCart(${r.medicament_id},${r.pharmacie_id},'${safeMedNom}','${safePharmNom}',${r.prix})">
-         <i class="ti ti-calendar-check"></i> Réserver
-       </button>`
+  const addBtn = r.disponible && r.medicament_id && r.pharmacie_id
+    ? `<button class="btn-ajouter" data-add-med="${r.medicament_id}" data-pharmacie="${r.pharmacie_id}" data-med-name="${PNSafe.text(r.medicament_nom)}" data-pharm-name="${PNSafe.text(r.pharmacie_nom)}" data-prix="${r.prix}"><i class="ti ti-calendar-check"></i> Réserver</button>`
     : `<button class="btn-ajouter" disabled><i class="ti ti-x"></i> Indisponible</button>`;
 
   const mapsQuery = encodeURIComponent(r.pharmacie_nom + ' ' + r.adresse);
@@ -807,8 +805,8 @@ function buildCard(r) {
   <div class="result-card">
     <div class="card-med">
       <div>
-        <h3 class="card-med-name">${r.medicament_nom}</h3>
-        ${r.categorie ? `<p class="card-med-cat">${r.categorie}</p>` : ''}
+        <h3 class="card-med-name">${PNSafe.text(r.medicament_nom)}</h3>
+        ${r.categorie ? `<p class="card-med-cat">${PNSafe.text(r.categorie)}</p>` : ''}
       </div>
       ${prescriptionBadge}
     </div>
@@ -817,10 +815,10 @@ function buildCard(r) {
       <div class="pharmacy-info">
         <div class="pharmacy-logo">${logoHtml}</div>
         <div>
-          <div class="pharmacy-name">${r.pharmacie_nom}</div>
+          <div class="pharmacy-name">${PNSafe.text(r.pharmacie_nom)}</div>
           <div class="pharmacy-addr">
             <i class="ti ti-map-pin" style="font-size:.75rem;"></i>
-            ${r.adresse || 'Adresse non renseignée'}
+            ${PNSafe.text(r.adresse || 'Adresse non renseignée')}
           </div>
         </div>
       </div>
@@ -829,7 +827,7 @@ function buildCard(r) {
       </div>
     </div>
 
-    ${r.telephone ? `<div class="card-meta"><i class="ti ti-phone"></i> ${r.telephone}</div>` : ''}
+    ${r.telephone ? `<div class="card-meta"><i class="ti ti-phone"></i> ${PNSafe.text(r.telephone)}</div>` : ''}
 
     <div class="card-footer-row">
       ${stockBadge}
@@ -852,13 +850,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('searchInput');
   input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
   renderCartUI();
+  document.getElementById('resultsGrid').addEventListener('click', event => {
+    const button = event.target.closest('[data-add-med]');
+    if (!button) return;
+    addToCart(PNSafe.id(button.dataset.addMed), PNSafe.id(button.dataset.pharmacie), button.dataset.medName, button.dataset.pharmName, Number(button.dataset.prix));
+  });
 });
 
 /* ══ CART ═══════════════════════════════════════════════════════════ */
 const CART_KEY = 'pharmanet_cart';
 
 function getCart() {
-  try { return JSON.parse(localStorage.getItem(CART_KEY)) || null; } catch { return null; }
+  try {
+    const cart = JSON.parse(localStorage.getItem(CART_KEY));
+    if (!cart || !PNSafe.id(cart.pharmacie_id) || !Array.isArray(cart.items)) return null;
+    return {
+      pharmacie_id: PNSafe.id(cart.pharmacie_id), pharmacie_nom: String(cart.pharmacie_nom ?? '').slice(0, 255),
+      items: cart.items.filter(item => item && PNSafe.id(item.id)).map(item => ({
+        id: PNSafe.id(item.id), nom: String(item.nom ?? '').slice(0, 255),
+        quantite: Math.max(1, Math.min(10, Math.trunc(Number(item.quantite) || 1))),
+        prix: Number.isFinite(Number(item.prix)) && Number(item.prix) >= 0 ? Number(item.prix) : 0,
+      })),
+    };
+  } catch { return null; }
 }
 function saveCart(cart) {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -965,7 +979,7 @@ function renderCartUI() {
     const prixUnit  = item.prix > 0 ? `${Number(item.prix).toLocaleString('fr-FR')} FCFA × ${item.quantite}` : 'Prix à confirmer';
     return `<div class="cart-item">
       <div class="cart-item-info">
-        <div class="cart-item-name">${item.nom}</div>
+        <div class="cart-item-name">${PNSafe.text(item.nom)}</div>
         <div class="cart-item-prix">${prixUnit}</div>
       </div>
       <div class="qty-ctrl">

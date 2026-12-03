@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class PharmacieController extends Controller
 {
@@ -91,14 +92,14 @@ class PharmacieController extends Controller
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
-        Categorie::create($request->only('nom', 'description'));
+        Categorie::create($request->only('nom', 'description') + ['created_by_pharmacie_id' => $pharmacie->id]);
 
         return back()->with('cat_success', 'Catégorie "' . $request->nom . '" créée avec succès.');
     }
 
     public function updateCategorie(Request $request, Categorie $categorie)
     {
-        $this->pharmacie(); // auth check handled by middleware
+        Gate::authorize('update', $categorie);
 
         $request->validate([
             'nom'         => ['required', 'string', 'max:100', 'unique:categories,nom,' . $categorie->id],
@@ -112,6 +113,7 @@ class PharmacieController extends Controller
 
     public function destroyCategorie(Categorie $categorie)
     {
+        Gate::authorize('delete', $categorie);
         if ($categorie->medicaments()->count() > 0) {
             return back()->with('cat_error', 'Impossible de supprimer : des médicaments sont liés à cette catégorie.');
         }
@@ -220,6 +222,15 @@ class PharmacieController extends Controller
             'prescription_obligatoire' => ['nullable', 'boolean'],
         ]);
 
+        $definition = [
+            'nom' => $request->nom, 'description' => $request->description,
+            'categorie_id' => $request->categorie_id ?: null,
+            'prescription_obligatoire' => $request->boolean('prescription_obligatoire'),
+        ];
+        $candidate = clone $medicament;
+        $candidate->fill($definition);
+        if ($candidate->isDirty()) Gate::authorize('update', $medicament);
+
         // Mettre à jour les données du médicament (catalogue partagé)
         $medicament->update([
             'nom'                      => $request->nom,
@@ -248,11 +259,7 @@ class PharmacieController extends Controller
         // Retirer le stock de cette pharmacie
         $pharmacie->medicaments()->detach($medicament->id);
 
-        // Supprimer le médicament du catalogue seulement si aucune pharmacie ne le stocke
-        if ($medicament->pharmacies()->count() === 0) {
-            if ($medicament->image) Storage::disk('public')->delete($medicament->image);
-            $medicament->delete();
-        }
+        // La fiche globale reste disponible pour préserver les historiques.
 
         return back()->with('med_success', 'Médicament retiré de votre catalogue.');
     }
@@ -309,7 +316,7 @@ class PharmacieController extends Controller
                 if (is_numeric($catNom)) {
                     $categorieId = (int) $catNom;
                 } else {
-                    $cat         = Categorie::firstOrCreate(['nom' => $catNom]);
+                    $cat         = Categorie::firstOrCreate(['nom' => $catNom], ['created_by_pharmacie_id' => $pharmacie->id]);
                     $categorieId = $cat->id;
                 }
             }

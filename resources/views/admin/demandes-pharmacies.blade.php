@@ -242,7 +242,7 @@
       </div>
       <div class="d-flex flex-wrap gap-2">
         @foreach($demande->documents as $index => $doc)
-          <a href="{{ asset('storage/' . $doc) }}" target="_blank" class="doc-link">
+          <a href="{{ route('documents.pharmacie', [$demande, $index]) }}" target="_blank" class="doc-link">
             <i class="ti ti-file-text"></i>
             Document {{ $index + 1 }}
           </a>

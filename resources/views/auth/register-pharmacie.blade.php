@@ -399,6 +399,7 @@
 
   @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('components.safe-dom')
 <script>
 function togglePwd(id, icon) {
   const inp = document.getElementById(id);
@@ -477,7 +478,7 @@ function renderFileList() {
       : (f.size/1024/1024).toFixed(1) + ' Mo';
     const li = document.createElement('li');
     li.className = 'file-item';
-    li.innerHTML = `<i class="ti ${icon}"></i><span>${f.name}</span><span class="file-size">${size}</span><i class="ti ti-x remove-file" onclick="removeFile(${i})" title="Retirer"></i>`;
+    li.innerHTML = `<i class="ti ${icon}"></i><span>${PNSafe.text(f.name)}</span><span class="file-size">${size}</span><i class="ti ti-x remove-file" onclick="removeFile(${i})" title="Retirer"></i>`;
     fileList.appendChild(li);
   });
 }

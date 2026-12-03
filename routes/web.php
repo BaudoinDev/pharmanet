@@ -6,6 +6,7 @@ use App\Http\Controllers\Client\ClientController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\ReservationController as ClientReservationController;
 use App\Http\Controllers\KkiapayWebhookController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\Pharmacie\PharmacieController;
 use App\Http\Controllers\Pharmacie\ReservationController as PharmacieReservationController;
 use Illuminate\Support\Facades\Auth;
@@ -110,6 +111,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/clients/{client}',                [AdminController::class, 'supprimerClient'])->name('clients.supprimer');
     Route::post('/pharmacies/{pharmacie}/approuver',  [AdminController::class, 'approuverPharmacie'])->name('pharmacies.approuver');
     Route::post('/pharmacies/{pharmacie}/refuser',    [AdminController::class, 'refuserPharmacie'])->name('pharmacies.refuser');
+    Route::patch('/utilisateurs/{user}/statut', \App\Http\Controllers\AccountStatusController::class)->name('utilisateurs.status');
     Route::get('/administrateurs',                    [AdminController::class, 'administrateurs'])->name('administrateurs');
     Route::post('/administrateurs',                   [AdminController::class, 'storeAdministrateur'])->name('administrateurs.store');
     Route::delete('/administrateurs/{user}',          [AdminController::class, 'supprimerAdministrateur'])->name('administrateurs.supprimer');
@@ -136,12 +138,19 @@ Route::middleware(['auth', 'client'])->prefix('client')->name('client.')->group(
     Route::post('/reservations',                        [ClientReservationController::class, 'store'])->name('reservations.store');
     Route::get('/reservations/{reservation}',           [ClientReservationController::class, 'show'])->name('reservations.show');
     Route::post('/reservations/{reservation}/cancel',   [ClientReservationController::class, 'cancel'])->name('reservations.cancel');
-    Route::post('/reservations/{reservation}/payer',    [ClientReservationController::class, 'payer'])->name('reservations.payer');
+    Route::post('/reservations/{reservation}/paiement', [ClientReservationController::class, 'preparePayment'])->middleware('throttle:20,1')->name('reservations.payment.prepare');
+    Route::post('/reservations/{reservation}/payer',    [ClientReservationController::class, 'payer'])->middleware('throttle:20,1')->name('reservations.payer');
 });
 
 // ── Webhook KKiaPay (route publique, sans CSRF) ───────────────────────────────
 Route::post('/webhooks/kkiapay', [KkiapayWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1')
     ->name('webhooks.kkiapay')
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
+
+Route::middleware('auth')->group(function () {
+    Route::get('/documents/ordonnances/{ordonnance}', [DocumentController::class, 'ordonnance'])->name('documents.ordonnance');
+    Route::get('/documents/pharmacies/{pharmacie}/{index}', [DocumentController::class, 'pharmacie'])->whereNumber('index')->name('documents.pharmacie');
+});
 
 require __DIR__.'/auth.php';

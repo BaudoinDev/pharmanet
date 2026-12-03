@@ -240,6 +240,13 @@
             <div style="font-size:.75rem;color:#9ca3af;">{{ $client->created_at->diffForHumans() }}</div>
           </td>
           <td class="text-end">
+            @if($client->user)
+            <form method="POST" action="{{ route('admin.utilisateurs.status', $client->user) }}" class="mb-2">
+              @csrf @method('PATCH')
+              <input type="hidden" name="status" value="{{ $client->user->status === 'actif' ? 'suspendu' : 'actif' }}">
+              <button type="submit" class="btn btn-sm btn-outline-secondary">{{ $client->user->status === 'actif' ? 'Suspendre' : 'Réactiver' }}</button>
+            </form>
+            @endif
             <form method="POST"
                   action="{{ route('admin.clients.supprimer', $client) }}"
                   onsubmit="return confirm('Supprimer le client « {{ addslashes($client->prenom . ' ' . $client->nom) }} » et son compte ?')">
