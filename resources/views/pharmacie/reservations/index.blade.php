@@ -59,12 +59,13 @@
     }
     .search-input:focus { border-color:#7ed957; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'reservations'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
@@ -72,7 +73,7 @@
       <p class="text-muted small mb-0">Gérez les réservations de médicaments de vos clients.</p>
     </div>
     <form method="GET" class="search-wrap">
-      <i class="ti ti-search"></i>
+      <i class="ti ti-search" aria-hidden="true"></i>
       <input type="text" name="search" class="search-input"
              placeholder="N° réservation, client…" value="{{ request('search') }}">
       @if(request('statut'))
@@ -90,6 +91,8 @@
         'CONFIRMEE' => ['label' => 'Confirmées', 'count' => $counts['confirmee']],
         'PRETE'     => ['label' => 'Prêtes',     'count' => $counts['prete']],
         'RETIREE'   => ['label' => 'Retirées',   'count' => $counts['retiree']],
+        'ANNULEE' => ['label' => 'Annulées', 'count' => $counts['annulee']],
+        'EXPIREE' => ['label' => 'Expirées', 'count' => $counts['expiree']],
       ];
       $activeStatut = request('statut', '');
     @endphp
@@ -103,7 +106,7 @@
   </div>
 
   <div class="card-white">
-    <table class="table-clean">
+    <div class="pn-table-scroll" role="region" aria-label="Tableau défilant horizontalement" tabindex="0"><table class="table-clean">
       <thead>
         <tr>
           <th>Réservation</th>
@@ -125,7 +128,7 @@
           <td>
             <div class="fw-medium">{{ $resa->client->prenom ?? '' }} {{ $resa->client->nom ?? '—' }}</div>
             @if($resa->ordonnance)
-              <span style="font-size:.7rem;color:#d97706;"><i class="ti ti-file-description"></i> Ordonnance</span>
+              <span style="font-size:.7rem;color:#d97706;"><i class="ti ti-file-description" aria-hidden="true"></i> Ordonnance</span>
             @endif
           </td>
           <td style="font-size:.82rem;color:#6b7280;">
@@ -152,21 +155,21 @@
           <td>
             <div class="d-flex gap-1 flex-wrap">
               <a href="{{ route('pharmacie.reservations.show', $resa) }}" class="btn-action-sm">
-                <i class="ti ti-eye"></i>
+                <i class="ti ti-eye" aria-hidden="true"></i>
               </a>
 
               @if($resa->statut === 'EN_ATTENTE')
                 <form method="POST" action="{{ route('pharmacie.reservations.confirm', $resa) }}">
                   @csrf
-                  <button type="submit" class="btn-action-sm green" title="Confirmer">
-                    <i class="ti ti-check"></i>
+                  <button type="submit" class="btn-action-sm green" title="Confirmer" aria-label="Confirmer">
+                    <i class="ti ti-check" aria-hidden="true"></i>
                   </button>
                 </form>
               @elseif($resa->statut === 'CONFIRMEE')
                 <form method="POST" action="{{ route('pharmacie.reservations.ready', $resa) }}">
                   @csrf
-                  <button type="submit" class="btn-action-sm green" title="Marquer prête">
-                    <i class="ti ti-package"></i>
+                  <button type="submit" class="btn-action-sm green" title="Marquer prête" aria-label="Marquer prête">
+                    <i class="ti ti-package" aria-hidden="true"></i>
                   </button>
                 </form>
               @endif
@@ -177,7 +180,7 @@
         <tr>
           <td colspan="7">
             <div style="text-align:center;padding:3rem;color:#9ca3af;">
-              <i class="ti ti-calendar-off" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>
+              <i class="ti ti-calendar-off" style="font-size:2rem;display:block;margin-bottom:.5rem;" aria-hidden="true"></i>
               Aucune réservation
               @if(request('statut')) pour le statut sélectionné @endif
             </div>
@@ -185,7 +188,7 @@
         </tr>
         @endforelse
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="mt-3 d-flex justify-content-center">

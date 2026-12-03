@@ -18,19 +18,20 @@
     .count-badge { display:inline-flex; align-items:center; gap:.3rem; background:#f2ffe8; color:#5ab832; border:1px solid #bbf7d0; border-radius:2rem; padding:.15rem .65rem; font-size:.75rem; font-weight:700; white-space:nowrap; }
     .count-badge.zero { background:#f9fafb; color:#9ca3af; border-color:#e5e7eb; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'categories'])
 @include('pharmacie._topbar', ['pageTitle' => 'Catégories'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   @if(session('cat_success'))
-    <div class="alert-success-ph"><i class="ti ti-circle-check"></i> {{ session('cat_success') }}</div>
+    <div class="alert-success-ph"><i class="ti ti-circle-check" aria-hidden="true"></i> {{ session('cat_success') }}</div>
   @endif
   @if(session('cat_error'))
-    <div class="alert-error-ph"><i class="ti ti-alert-circle"></i> {{ session('cat_error') }}</div>
+    <div class="alert-error-ph"><i class="ti ti-alert-circle" aria-hidden="true"></i> {{ session('cat_error') }}</div>
   @endif
 
   <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
@@ -39,7 +40,7 @@
       <p class="text-muted small mb-0">{{ $categories->count() }} catégorie(s) au total.</p>
     </div>
     <button class="btn-green" data-bs-toggle="modal" data-bs-target="#addCatModal">
-      <i class="ti ti-plus"></i> Nouvelle catégorie
+      <i class="ti ti-plus" aria-hidden="true"></i> Nouvelle catégorie
     </button>
   </div>
 
@@ -47,25 +48,25 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-tag" style="color:#5ab832;"></i></div>
+        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-tag" style="color:#5ab832;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Total catégories</p><h3 class="stat-value">{{ $categories->count() }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#eff6ff;"><i class="ti ti-pill" style="color:#2563eb;"></i></div>
+        <div class="stat-icon" style="background:#eff6ff;"><i class="ti ti-pill" style="color:#2563eb;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Mes médicaments</p><h3 class="stat-value">{{ $categories->sum('mes_medicaments') }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f0fdf4;"><i class="ti ti-check" style="color:#16a34a;"></i></div>
+        <div class="stat-icon" style="background:#f0fdf4;"><i class="ti ti-check" style="color:#16a34a;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Catégories utilisées</p><h3 class="stat-value">{{ $categories->where('mes_medicaments', '>', 0)->count() }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#fdf4ff;"><i class="ti ti-tag-off" style="color:#9333ea;"></i></div>
+        <div class="stat-icon" style="background:#fdf4ff;"><i class="ti ti-tag-off" style="color:#9333ea;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Non utilisées</p><h3 class="stat-value">{{ $categories->where('mes_medicaments', 0)->count() }}</h3></div>
       </div>
     </div>
@@ -82,7 +83,7 @@
       @foreach($categories as $cat)
       <div class="cat-row">
         <div class="cat-icon">
-          <i class="ti ti-tag" style="color:#5ab832;font-size:1.1rem;"></i>
+          <i class="ti ti-tag" style="color:#5ab832;font-size:1.1rem;" aria-hidden="true"></i>
         </div>
         <div style="min-width:0;flex:1;">
           <div class="fw-semibold" style="font-size:.9rem;">{{ $cat->nom }}</div>
@@ -91,19 +92,19 @@
           @endif
         </div>
         <span class="count-badge {{ $cat->mes_medicaments == 0 ? 'zero' : '' }}">
-          <i class="ti ti-pill"></i>
+          <i class="ti ti-pill" aria-hidden="true"></i>
           {{ $cat->mes_medicaments }} médicament{{ $cat->mes_medicaments > 1 ? 's' : '' }}
         </span>
         <div class="cat-actions">
           @can('update', $cat)
           <button class="cat-btn edit"
             onclick="openEditCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ json_encode($cat->description ?? '') }})"
-            title="Modifier"><i class="ti ti-edit"></i></button>
+            title="Modifier" aria-label="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
           @endcan
           @can('delete', $cat)
           <button class="cat-btn del"
             onclick="confirmDeleteCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ $cat->total_medicaments }})"
-            title="Supprimer"><i class="ti ti-trash"></i></button>
+            title="Supprimer" aria-label="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>
           @endcan
         </div>
       </div>
@@ -111,11 +112,11 @@
     </div>
     @else
     <div style="padding:3.5rem 0;text-align:center;color:#9ca3af;">
-      <i class="ti ti-tag" style="font-size:3rem;display:block;margin-bottom:.75rem;"></i>
+      <i class="ti ti-tag" style="font-size:3rem;display:block;margin-bottom:.75rem;" aria-hidden="true"></i>
       <p class="fw-medium mb-1">Aucune catégorie pour l'instant</p>
       <p class="small mb-3">Créez des catégories pour organiser votre catalogue de médicaments.</p>
       <button class="btn-green" data-bs-toggle="modal" data-bs-target="#addCatModal">
-        <i class="ti ti-plus"></i> Créer une catégorie
+        <i class="ti ti-plus" aria-hidden="true"></i> Créer une catégorie
       </button>
     </div>
     @endif
@@ -144,7 +145,7 @@
           </div>
           <div class="d-flex gap-2 justify-content-end">
             <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Annuler</button>
-            <button type="submit" class="btn-green px-4"><i class="ti ti-plus"></i> Créer</button>
+            <button type="submit" class="btn-green px-4"><i class="ti ti-plus" aria-hidden="true"></i> Créer</button>
           </div>
         </form>
       </div>
@@ -171,7 +172,7 @@
           </div>
           <div class="d-flex gap-2 justify-content-end">
             <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Annuler</button>
-            <button type="submit" class="btn-green px-4"><i class="ti ti-device-floppy"></i> Enregistrer</button>
+            <button type="submit" class="btn-green px-4"><i class="ti ti-device-floppy" aria-hidden="true"></i> Enregistrer</button>
           </div>
         </form>
       </div>
@@ -185,7 +186,7 @@
     <div class="modal-content" style="border-radius:1rem;border:none;">
       <div class="modal-body p-4 text-center">
         <div style="width:52px;height:52px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;">
-          <i class="ti ti-trash" style="font-size:1.4rem;color:#dc2626;"></i>
+          <i class="ti ti-trash" style="font-size:1.4rem;color:#dc2626;" aria-hidden="true"></i>
         </div>
         <h5 class="fw-bold mb-1">Supprimer cette catégorie ?</h5>
         <p class="text-muted small mb-1" id="deleteCatName" style="font-weight:600;"></p>

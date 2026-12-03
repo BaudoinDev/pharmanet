@@ -22,49 +22,7 @@ Route::get('/', function () {
     return view('welcome', compact('stats', 'categories'));
 });
 
-Route::get('/recherche', function (\Illuminate\Http\Request $request) {
-    $q = trim($request->get('q', ''));
-
-    if (strlen($q) < 2) {
-        return response()->json(['results' => [], 'count' => 0]);
-    }
-
-    $medicaments = \App\Models\Medicament::where('nom', 'LIKE', "%{$q}%")
-        ->with(['pharmacies' => function ($qb) {
-            $qb->where('statut', 'acceptee');
-        }, 'categorie'])
-        ->take(5)
-        ->get();
-
-    $results = [];
-    foreach ($medicaments as $med) {
-        foreach ($med->pharmacies as $pharm) {
-            $results[] = [
-                'medicament_id'  => $med->id,
-                'medicament_nom' => $med->nom,
-                'categorie'      => $med->categorie?->nom,
-                'prescription'   => (bool) $med->prescription_obligatoire,
-                'pharmacie_id'   => $pharm->id,
-                'pharmacie_nom'  => $pharm->nom,
-                'adresse'        => $pharm->adresse,
-                'telephone'      => $pharm->telephone,
-                'garde'          => (bool) $pharm->garde,
-                'logo'           => $pharm->logo ? asset('storage/' . $pharm->logo) : null,
-                'stock'          => (int) $pharm->pivot->stock,
-                'prix'           => (float) $pharm->pivot->prix,
-                'disponible'     => $pharm->pivot->stock > 0,
-                'lat'            => $pharm->latitude,
-                'lng'            => $pharm->longitude,
-            ];
-        }
-    }
-
-    usort($results, fn($a, $b) =>
-        ($b['disponible'] ? 1 : 0) - ($a['disponible'] ? 1 : 0) ?: $a['prix'] - $b['prix']
-    );
-
-    return response()->json(['results' => $results, 'count' => count($results)]);
-})->name('recherche');
+Route::get('/recherche', \App\Http\Controllers\SearchController::class)->middleware('throttle:120,1')->name('recherche');
 
 // ── Redirection générique post-login ─────────────────────────────────────────
 Route::get('/dashboard', function () {

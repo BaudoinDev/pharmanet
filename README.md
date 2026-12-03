@@ -50,8 +50,8 @@ validations nécessaires avant activation sont décrites dans la section phase 2
 
 Les anciennes URL `/client/commandes` et `/pharmacie/commandes` redirigent vers
 les réservations. Les tableaux de bord affichent les statuts actuels, `total`
-et les montants en FCFA. La refonte mobile reste prévue dans une phase suivante ; le traitement des
-ordonnances est décrit dans la phase 3.
+et les montants en FCFA. La navigation mobile et la recherche sont décrites dans la phase 4 ; le
+traitement des ordonnances est décrit dans la phase 3.
 
 
 ## Sécurité de la phase 2
@@ -133,3 +133,35 @@ lancer `php artisan schedule:work` ; sur le serveur, configurer une exécution d
 `php artisan schedule:run` chaque minute. Déclarer le planning dans le code ne
 démarre pas ce processus. `php artisan reservations:expire` peut aussi être
 exécuté manuellement ; il ignore les réservations payées.
+
+
+## Interfaces et recherche — phase 4
+
+Les espaces client, pharmacie et administration disposent d’un menu mobile
+commun avec fermeture par bouton, clic extérieur ou Échap. Le focus clavier
+reste dans le tiroir ouvert et revient à son bouton à la fermeture. La
+navigation reste visible en version bureau et une navigation sans JavaScript
+est prévue. Les tableaux gardent leurs colonnes dans une zone défilante au
+clavier ; le contenu de la page ne doit pas déborder horizontalement.
+
+Le bundle `pharmanet` regroupe les adaptations responsive, le focus visible,
+les actions tactiles, le contraste des boutons principaux et la réduction des
+animations. Il est séparé du bundle Tailwind existant pour les pages Bootstrap.
+Exécuter `npm run build` au déploiement pour générer ces entrées Vite.
+
+La recherche publique démarre sans demander la localisation. « Autour de moi »
+l’active à la demande et signale un refus sans empêcher la recherche. Les
+requêtes précédentes sont annulées et leurs réponses devenues obsolètes sont
+ignorées. Une erreur réseau affiche une possibilité de réessayer, distincte
+d’une recherche sans résultat. Les textes dynamiques restent échappés et le
+panier est conservé en cas d’échec.
+
+Le serveur valide les termes, traite `%` et `_` comme des caractères littéraux,
+ne publie que les pharmacies acceptées dont le compte est actif, et borne la
+réponse à 40 disponibilités. Un indicateur invite à affiner si cette limite est
+atteinte. Le classement initial privilégie le stock disponible puis le prix ;
+la distance ne trie que les résultats affichés, si le visiteur l’a activée.
+
+Les filtres de réservation portent sur tout l’historique côté serveur. Le statut
+et le texte recherché restent présents en passant à la page suivante ; les
+réservations annulées et expirées sont aussi accessibles par filtre.

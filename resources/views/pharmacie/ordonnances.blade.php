@@ -7,13 +7,14 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
   @include('pharmacie._styles')
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'ordonnances'])
 @include('pharmacie._topbar', ['pageTitle' => 'Ordonnances'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
   <h4 class="fw-bold mb-1">Ordonnances reçues</h4>
   <p class="text-muted mb-4">Documents liés aux réservations et décisions de la pharmacie.</p>
   @include('components.form-errors')

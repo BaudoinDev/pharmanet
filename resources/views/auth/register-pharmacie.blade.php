@@ -175,6 +175,7 @@
       .panel-right { padding: 1.5rem 1rem; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 <div class="wrap">
@@ -268,7 +269,7 @@
             <div class="input-wrap">
               <input type="password" name="password" id="pwd" class="form-control @error('password') is-invalid @enderror"
                 placeholder="••••••••" required>
-              <i class="ti ti-eye toggle-pwd" onclick="togglePwd('pwd', this)"></i>
+              <i class="ti ti-eye toggle-pwd" onclick="togglePwd('pwd', this)" aria-hidden="true"></i>
             </div>
             @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
           </div>
@@ -277,7 +278,7 @@
             <div class="input-wrap">
               <input type="password" name="password_confirmation" id="pwd2" class="form-control"
                 placeholder="••••••••" required>
-              <i class="ti ti-eye toggle-pwd" onclick="togglePwd('pwd2', this)"></i>
+              <i class="ti ti-eye toggle-pwd" onclick="togglePwd('pwd2', this)" aria-hidden="true"></i>
             </div>
           </div>
         </div>
@@ -302,7 +303,7 @@
           <input type="hidden" name="longitude" id="lng_pharmacie"  value="{{ old('longitude') }}">
           @error('adresse')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
           <div style="font-size:.75rem;color:#9ca3af;margin-top:.3rem;display:flex;align-items:center;gap:.3rem;">
-            <i class="ti ti-info-circle"></i>Sélectionnez une suggestion pour placer la pharmacie sur la carte.
+            <i class="ti ti-info-circle" aria-hidden="true"></i>Sélectionnez une suggestion pour placer la pharmacie sur la carte.
           </div>
         </div>
 
@@ -322,7 +323,7 @@
           <input type="text" name="numero_agrement" class="form-control @error('numero_agrement') is-invalid @enderror"
             value="{{ old('numero_agrement') }}" placeholder="AGR-2024-XXXXX">
           <div class="form-text text-muted" style="font-size:.75rem;">
-            <i class="ti ti-info-circle me-1"></i>Requis pour la validation de votre dossier.
+            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>Requis pour la validation de votre dossier.
           </div>
           @error('numero_agrement')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
@@ -336,7 +337,7 @@
             <input type="file" name="documents[]" id="docsInput"
               accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               multiple>
-            <i class="ti ti-file-upload zone-icon"></i>
+            <i class="ti ti-file-upload zone-icon" aria-hidden="true"></i>
             <p>Cliquez ou glissez vos fichiers ici<br>
               <span style="font-size:.72rem;color:#9ca3af;">PDF, DOC, DOCX — max 5 Mo par fichier — 10 fichiers max</span>
             </p>
@@ -355,7 +356,7 @@
             <input type="file" name="logo" id="logoInput" accept="image/jpeg,image/png,image/webp"
               onchange="previewLogo(this)">
             <img id="logoPreview" class="logo-preview" src="#" alt="Aperçu">
-            <i class="ti ti-photo-up" id="logoIcon"></i>
+            <i class="ti ti-photo-up" id="logoIcon" aria-hidden="true"></i>
             <p id="logoText">Cliquez ou glissez une image ici<br><span style="font-size:.72rem;color:#9ca3af;">JPG, PNG, WEBP — max 2 Mo</span></p>
           </div>
           @error('logo')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
@@ -376,7 +377,7 @@
         </div>
 
         <button type="submit" class="btn-submit">
-          <i class="ti ti-send"></i> Soumettre ma demande d'inscription
+          <i class="ti ti-send" aria-hidden="true"></i> Soumettre ma demande d'inscription
         </button>
 
       </form>
@@ -478,7 +479,7 @@ function renderFileList() {
       : (f.size/1024/1024).toFixed(1) + ' Mo';
     const li = document.createElement('li');
     li.className = 'file-item';
-    li.innerHTML = `<i class="ti ${icon}"></i><span>${PNSafe.text(f.name)}</span><span class="file-size">${size}</span><i class="ti ti-x remove-file" onclick="removeFile(${i})" title="Retirer"></i>`;
+    li.innerHTML = `<i class="ti ${icon}" aria-hidden="true"></i><span>${PNSafe.text(f.name)}</span><span class="file-size">${size}</span><i class="ti ti-x remove-file" onclick="removeFile(${i})" title="Retirer" aria-hidden="true"></i>`;
     fileList.appendChild(li);
   });
 }

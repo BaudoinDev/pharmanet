@@ -183,6 +183,7 @@
       .panel-right { width: 100%; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
@@ -224,6 +225,7 @@
 
       <form method="POST" action="{{ route('login') }}">
         @csrf
+        @include('components.form-errors')
 
         <div class="mb-3">
           <label for="email" class="form-label">Email <span style="color:#ef4444;">*</span></label>
@@ -231,7 +233,7 @@
             <input id="email" type="email" name="email" value="{{ old('email') }}"
               class="form-control @error('email') is-invalid @enderror"
               placeholder="exemple@email.com" required autofocus autocomplete="username">
-            <i class="ti ti-mail"></i>
+            <i class="ti ti-mail" aria-hidden="true"></i>
           </div>
           @error('email')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -242,7 +244,7 @@
             <input id="password" type="password" name="password"
               class="form-control @error('password') is-invalid @enderror"
               placeholder="••••••••" required autocomplete="current-password">
-            <i class="ti ti-eye" id="togglePwd" onclick="togglePassword()"></i>
+            <button type="button" class="pn-password-toggle" id="passwordToggle" onclick="togglePassword()" aria-label="Afficher le mot de passe" aria-pressed="false"><i class="ti ti-eye" id="togglePwd" aria-hidden="true"></i></button>
           </div>
           @error('password')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -258,7 +260,7 @@
         </div>
 
         <button type="submit" class="btn-login">
-          <i class="ti ti-login me-1"></i> Se connecter
+          <i class="ti ti-login me-1" aria-hidden="true"></i> Se connecter
         </button>
 
       </form>
@@ -289,6 +291,9 @@
     pwd.type = pwd.type === 'password' ? 'text' : 'password';
     ico.classList.toggle('ti-eye');
     ico.classList.toggle('ti-eye-off');
+    const button = document.getElementById('passwordToggle');
+    button.setAttribute('aria-pressed', String(pwd.type === 'text'));
+    button.setAttribute('aria-label', pwd.type === 'text' ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
   }
 </script>
 </body>

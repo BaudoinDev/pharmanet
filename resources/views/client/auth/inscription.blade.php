@@ -116,6 +116,7 @@
       .panel-right { padding:1.5rem 1rem; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 <div class="wrap">
@@ -135,19 +136,19 @@
       <p>Rejoignez PharmaNet et commandez vos médicaments auprès des pharmacies de votre quartier, en ligne ou sur ordonnance.</p>
 
       <div class="benefit-item">
-        <div class="benefit-icon"><i class="ti ti-map-pin"></i></div>
+        <div class="benefit-icon"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
         <span>Pharmacies proches géolocalisées en temps réel</span>
       </div>
       <div class="benefit-item">
-        <div class="benefit-icon"><i class="ti ti-pill"></i></div>
+        <div class="benefit-icon"><i class="ti ti-pill" aria-hidden="true"></i></div>
         <span>Recherche instantanée de médicaments et disponibilités</span>
       </div>
       <div class="benefit-item">
-        <div class="benefit-icon"><i class="ti ti-file-description"></i></div>
+        <div class="benefit-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
         <span>Envoi d'ordonnances directement depuis l'application</span>
       </div>
       <div class="benefit-item">
-        <div class="benefit-icon"><i class="ti ti-shield-check"></i></div>
+        <div class="benefit-icon"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
         <span>Données sécurisées et confidentialité garantie</span>
       </div>
     </div>
@@ -227,7 +228,7 @@
 
         <div class="mb-1">
           <label class="form-label">
-            <i class="ti ti-map-pin me-1" style="color:#16a34a;"></i>Adresse
+            <i class="ti ti-map-pin me-1" style="color:#16a34a;" aria-hidden="true"></i>Adresse
           </label>
           <input type="text" name="adresse" id="adresse"
             class="form-control @error('adresse') is-invalid @enderror"
@@ -238,7 +239,7 @@
           <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
           @error('adresse')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
           <div class="map-hint">
-            <i class="ti ti-info-circle"></i>
+            <i class="ti ti-info-circle" aria-hidden="true"></i>
             Sélectionnez une suggestion pour placer votre position sur la carte.
           </div>
         </div>
@@ -264,7 +265,7 @@
               <input type="password" name="password" id="pwd"
                 class="form-control @error('password') is-invalid @enderror"
                 placeholder="••••••••" required autocomplete="new-password">
-              <i class="ti ti-eye eye" onclick="togglePwd('pwd',this)"></i>
+              <i class="ti ti-eye eye" onclick="togglePwd('pwd',this)" aria-hidden="true"></i>
             </div>
             @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
           </div>
@@ -274,13 +275,13 @@
               <input type="password" name="password_confirmation" id="pwd2"
                 class="form-control"
                 placeholder="••••••••" required autocomplete="new-password">
-              <i class="ti ti-eye eye" onclick="togglePwd('pwd2',this)"></i>
+              <i class="ti ti-eye eye" onclick="togglePwd('pwd2',this)" aria-hidden="true"></i>
             </div>
           </div>
         </div>
 
         <button type="submit" class="btn-submit">
-          <i class="ti ti-user-plus"></i> Créer mon compte
+          <i class="ti ti-user-plus" aria-hidden="true"></i> Créer mon compte
         </button>
 
       </form>

@@ -17,6 +17,7 @@ class ReservationController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate(['statut' => ['nullable', 'in:EN_ATTENTE,CONFIRMEE,PRETE,RETIREE,ANNULEE,EXPIREE'], 'search' => ['nullable', 'string', 'max:100']]);
         $pharmacie = $this->pharmacie();
 
         $query = $pharmacie->reservations()
@@ -37,7 +38,7 @@ class ReservationController extends Controller
             });
         }
 
-        $reservations = $query->latest()->paginate(20);
+        $reservations = $query->latest()->paginate(20)->withQueryString();
 
         $counts = [
             'total'      => $pharmacie->reservations()->count(),
@@ -45,6 +46,8 @@ class ReservationController extends Controller
             'confirmee'  => $pharmacie->reservations()->where('statut', 'CONFIRMEE')->count(),
             'prete'      => $pharmacie->reservations()->where('statut', 'PRETE')->count(),
             'retiree'    => $pharmacie->reservations()->where('statut', 'RETIREE')->count(),
+            'annulee' => $pharmacie->reservations()->where('statut', 'ANNULEE')->count(),
+            'expiree' => $pharmacie->reservations()->where('statut', 'EXPIREE')->count(),
         ];
 
         return view('pharmacie.reservations.index', compact('pharmacie', 'reservations', 'counts'));

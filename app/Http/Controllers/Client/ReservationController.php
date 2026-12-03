@@ -17,13 +17,18 @@ class ReservationController extends Controller
         return Auth::user()->client;
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $data = $request->validate(['statut' => ['nullable', 'in:EN_ATTENTE,CONFIRMEE,PRETE,RETIREE,ANNULEE,EXPIREE'], 'search' => ['nullable', 'string', 'max:100']]);
         $reservations = $this->client()
             ->reservations()
+            ->when($data['statut'] ?? null, fn ($query, $status) => $query->where('statut', $status))
+            ->when($data['search'] ?? null, fn ($query, $search) => $query->where(function ($query) use ($search) {
+                $query->where('numero_reservation', 'like', '%'.$search.'%')->orWhere('code_retrait', 'like', '%'.$search.'%')->orWhereHas('pharmacie', fn ($pharmacy) => $pharmacy->where('nom', 'like', '%'.$search.'%'));
+            }))
             ->with(['pharmacie', 'details'])
             ->latest()
-            ->paginate(10);
+            ->paginate(10)->withQueryString();
 
         return view('client.reservations.index', compact('reservations'));
     }

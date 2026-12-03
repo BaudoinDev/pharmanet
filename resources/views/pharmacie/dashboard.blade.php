@@ -22,13 +22,14 @@
     .badge-livree     { background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0; }
     .badge-annulee    { background:#fef2f2;color:#dc2626;border:1px solid #fecaca; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'dashboard'])
 @include('pharmacie._topbar', ['pageTitle' => 'Tableau de bord'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <!-- Titre + Bouton import -->
   <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
@@ -37,7 +38,7 @@
       <p class="text-muted small mb-0">Voici un aperçu de l'activité de <strong>{{ $pharmacie->nom }}</strong> aujourd'hui.</p>
     </div>
     <button class="btn-green" data-bs-toggle="modal" data-bs-target="#importDashModal" style="align-self:flex-start;">
-      <i class="ti ti-file-upload"></i> Importer votre catalogue
+      <i class="ti ti-file-upload" aria-hidden="true"></i> Importer votre catalogue
     </button>
   </div>
 
@@ -45,25 +46,25 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-shopping-bag" style="color:#5ab832;"></i></div>
+        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-shopping-bag" style="color:#5ab832;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Réservations totales</p><h3 class="stat-value">{{ $stats['commandes_total'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#fff7ed;"><i class="ti ti-clock-hour-4" style="color:#ea580c;"></i></div>
+        <div class="stat-icon" style="background:#fff7ed;"><i class="ti ti-clock-hour-4" style="color:#ea580c;" aria-hidden="true"></i></div>
         <div><p class="stat-label">En attente</p><h3 class="stat-value">{{ $stats['commandes_attente'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#eff6ff;"><i class="ti ti-calendar" style="color:#2563eb;"></i></div>
+        <div class="stat-icon" style="background:#eff6ff;"><i class="ti ti-calendar" style="color:#2563eb;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Ce mois-ci</p><h3 class="stat-value">{{ $stats['commandes_mois'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#fdf4ff;"><i class="ti ti-pill" style="color:#9333ea;"></i></div>
+        <div class="stat-icon" style="background:#fdf4ff;"><i class="ti ti-pill" style="color:#9333ea;" aria-hidden="true"></i></div>
         <div><p class="stat-label">Médicaments</p><h3 class="stat-value">{{ $stats['medicaments'] }}</h3></div>
       </div>
     </div>
@@ -78,7 +79,7 @@
           <h6 class="fw-bold mb-0">Réservations récentes</h6>
           <a href="{{ route('pharmacie.reservations.index') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">Voir tout →</a>
         </div>
-        <table class="table-clean">
+        <div class="pn-table-scroll" role="region" aria-label="Tableau défilant horizontalement" tabindex="0"><table class="table-clean">
           <thead>
             <tr>
               <th>N°</th>
@@ -99,11 +100,11 @@
             </tr>
             @empty
             <tr><td colspan="5" class="empty-cell">
-              <i class="ti ti-inbox" style="font-size:1.5rem;display:block;margin-bottom:.35rem;"></i>Aucune commande pour l'instant
+              <i class="ti ti-inbox" style="font-size:1.5rem;display:block;margin-bottom:.35rem;" aria-hidden="true"></i>Aucune commande pour l'instant
             </td></tr>
             @endforelse
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -112,13 +113,13 @@
       <div class="card-green mb-3">
         <div style="font-size:.72rem;opacity:.75;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem;">Votre pharmacie</div>
         <div class="fw-bold mb-1" style="font-size:1rem;">{{ $pharmacie->nom }}</div>
-        <div style="font-size:.82rem;opacity:.85;margin-bottom:.35rem;"><i class="ti ti-map-pin me-1"></i>{{ $pharmacie->adresse }}</div>
+        <div style="font-size:.82rem;opacity:.85;margin-bottom:.35rem;"><i class="ti ti-map-pin me-1" aria-hidden="true"></i>{{ $pharmacie->adresse }}</div>
         @if($pharmacie->telephone)
-          <div style="font-size:.82rem;opacity:.85;margin-bottom:.35rem;"><i class="ti ti-phone me-1"></i>{{ $pharmacie->telephone }}</div>
+          <div style="font-size:.82rem;opacity:.85;margin-bottom:.35rem;"><i class="ti ti-phone me-1" aria-hidden="true"></i>{{ $pharmacie->telephone }}</div>
         @endif
         @if($pharmacie->garde)
           <span style="background:rgba(255,255,255,.2);border-radius:2rem;padding:.2rem .65rem;font-size:.72rem;font-weight:700;margin-top:.5rem;display:inline-block;">
-            <i class="ti ti-moon me-1"></i>Pharmacie de garde
+            <i class="ti ti-moon me-1" aria-hidden="true"></i>Pharmacie de garde
           </span>
         @endif
       </div>
@@ -139,7 +140,7 @@
           <strong>Colonnes attendues :</strong><br>
           <code style="font-size:.75rem;">nom, description, prix, stock, categorie, prescription_obligatoire</code><br>
           <a href="{{ route('pharmacie.medicaments.modele') }}" style="color:#2563eb;font-weight:600;">
-            <i class="ti ti-download me-1"></i>Télécharger le modèle CSV
+            <i class="ti ti-download me-1" aria-hidden="true"></i>Télécharger le modèle CSV
           </a>
         </div>
 
@@ -148,7 +149,7 @@
           <div style="border:2px dashed #d1d5db;border-radius:.75rem;padding:1.75rem;text-align:center;cursor:pointer;position:relative;transition:all .2s;" id="dashDropZone">
             <input type="file" name="fichier" accept=".csv,.xlsx,.xls,.txt" required
               style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" onchange="dashUpdateFile(this)">
-            <i class="ti ti-cloud-upload" style="font-size:2.25rem;color:#9ca3af;display:block;margin-bottom:.5rem;" id="dashUploadIcon"></i>
+            <i class="ti ti-cloud-upload" style="font-size:2.25rem;color:#9ca3af;display:block;margin-bottom:.5rem;" id="dashUploadIcon" aria-hidden="true"></i>
             <p class="mb-0 text-muted small" id="dashUploadText">
               Glissez votre fichier ici ou cliquez<br>
               <span style="font-size:.72rem;">CSV, XLSX — max 5 Mo</span>
@@ -156,7 +157,7 @@
           </div>
           <div class="d-flex gap-2 justify-content-end mt-3">
             <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Annuler</button>
-            <button type="submit" class="btn-green px-4"><i class="ti ti-upload"></i> Importer</button>
+            <button type="submit" class="btn-green px-4"><i class="ti ti-upload" aria-hidden="true"></i> Importer</button>
           </div>
         </form>
       </div>

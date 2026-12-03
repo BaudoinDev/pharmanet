@@ -28,6 +28,7 @@
     .badge-statut-attente { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; border-radius: 2rem; padding: .2rem .7rem; font-size: .75rem; font-weight: 700; }
     .badge-statut-refusee  { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 2rem; padding: .2rem .7rem; font-size: .75rem; font-weight: 700; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
@@ -44,11 +45,11 @@
   </a>
 
   @if($pharmacie && $pharmacie->statut === 'refusee')
-    <div class="status-icon refusee"><i class="ti ti-x"></i></div>
+    <div class="status-icon refusee"><i class="ti ti-x" aria-hidden="true"></i></div>
     <h4 class="fw-bold mb-1">Demande refusée</h4>
     <p class="text-muted" style="font-size:.9rem;">Votre demande d'inscription n'a pas été retenue. Veuillez contacter notre équipe pour plus d'informations.</p>
   @else
-    <div class="status-icon attente"><i class="ti ti-clock-hour-4"></i></div>
+    <div class="status-icon attente"><i class="ti ti-clock-hour-4" aria-hidden="true"></i></div>
     <h4 class="fw-bold mb-1">Dossier en cours de vérification</h4>
     <p class="text-muted" style="font-size:.9rem;">Votre demande a bien été reçue. Notre équipe examine votre dossier et vous contactera sous <strong>48h ouvrables</strong>.</p>
   @endif
@@ -89,11 +90,11 @@
   @if(!$pharmacie || $pharmacie->statut === 'en_attente')
   <div class="step-list">
     <div class="step-row">
-      <div class="step-dot done"><i class="ti ti-check"></i></div>
+      <div class="step-dot done"><i class="ti ti-check" aria-hidden="true"></i></div>
       <div><strong>Dossier soumis</strong> — Inscription complétée avec succès</div>
     </div>
     <div class="step-row">
-      <div class="step-dot current"><i class="ti ti-search"></i></div>
+      <div class="step-dot current"><i class="ti ti-search" aria-hidden="true"></i></div>
       <div><strong>Vérification en cours</strong> — Examen de vos informations et de votre agrément</div>
     </div>
     <div class="step-row">
@@ -106,7 +107,7 @@
   <form method="POST" action="{{ route('logout') }}">
     @csrf
     <button type="submit" class="btn-logout-link">
-      <i class="ti ti-logout me-1"></i> Se déconnecter
+      <i class="ti ti-logout me-1" aria-hidden="true"></i> Se déconnecter
     </button>
   </form>
 

@@ -83,16 +83,17 @@
       padding: .5rem 1rem; font-weight: 700; font-size: .9rem;
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('client._sidebar', ['active' => 'reservations'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 @include('components.form-errors')
 
   <div class="d-flex align-items-center gap-2 mb-4">
-    <a href="{{ route('client.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left"></i></a>
+    <a href="{{ route('client.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
     <div>
       <h4 class="fw-bold mb-0">{{ $reservation->numero_reservation }}</h4>
       <p class="text-muted small mb-0">{{ $reservation->date_reservation->format('d/m/Y à H:i') }}</p>
@@ -119,7 +120,7 @@
 
       <!-- Médicaments réservés -->
       <div class="info-section">
-        <h6><i class="ti ti-pill"></i> Médicaments réservés</h6>
+        <h6><i class="ti ti-pill" aria-hidden="true"></i> Médicaments réservés</h6>
         @foreach($reservation->details as $detail)
         <div class="detail-row">
           <div>
@@ -149,24 +150,24 @@
       <!-- Ordonnance -->
       @if($reservation->ordonnance)
       <div class="info-section">
-        <h6><i class="ti ti-file-description"></i> Ordonnance</h6>
+        <h6><i class="ti ti-file-description" aria-hidden="true"></i> Ordonnance</h6>
         <div class="d-flex align-items-center justify-content-between">
           <div>
             @php $ord = $reservation->ordonnance; @endphp
             @if($ord->statut === 'EN_ATTENTE')
-              <span class="badge-ordonnance badge-ord-attente"><i class="ti ti-clock"></i> En vérification</span>
+              <span class="badge-ordonnance badge-ord-attente"><i class="ti ti-clock" aria-hidden="true"></i> En vérification</span>
             @elseif($ord->statut === 'VALIDEE')
-              <span class="badge-ordonnance badge-ord-validee"><i class="ti ti-check"></i> Validée</span>
+              <span class="badge-ordonnance badge-ord-validee"><i class="ti ti-check" aria-hidden="true"></i> Validée</span>
             @else
-              <span class="badge-ordonnance badge-ord-refusee"><i class="ti ti-x"></i> Refusée</span>
+              <span class="badge-ordonnance badge-ord-refusee"><i class="ti ti-x" aria-hidden="true"></i> Refusée</span>
               @if($ord->motif_refus)
                 <div class="text-muted" style="font-size:.8rem;margin-top:.3rem;">{{ $ord->motif_refus }}</div>
               @endif
             @endif
           </div>
           <a href="{{ route('documents.ordonnance', $reservation->ordonnance) }}"
-             target="_blank" class="btn-action" title="Voir l'ordonnance">
-            <i class="ti ti-external-link"></i>
+             target="_blank" class="btn-action" title="Voir l'ordonnance" aria-label="Voir l'ordonnance">
+            <i class="ti ti-external-link" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -175,10 +176,10 @@
       <!-- Paiement KKiaPay (visible uniquement quand PRETE) -->
       @if($reservation->statut === 'PRETE')
       <div class="pay-card">
-        <h6><i class="ti ti-credit-card"></i> Paiement en ligne</h6>
+        <h6><i class="ti ti-credit-card" aria-hidden="true"></i> Paiement en ligne</h6>
         @if($reservation->estPayee())
           <div class="pay-done">
-            <i class="ti ti-circle-check-filled"></i>
+            <i class="ti ti-circle-check-filled" aria-hidden="true"></i>
             Payé via KKiaPay
           </div>
           <div style="font-size:.78rem;opacity:.8;margin-top:.5rem;">
@@ -190,7 +191,7 @@
           <div class="pay-sub">Payez maintenant par Mobile Money (MTN, Moov) ou carte</div>
           <div class="mt-3">
             <button class="btn-pay" id="btnPay" onclick="lancerPaiement()">
-              <i class="ti ti-brand-mastercard"></i> Payer avec KKiaPay
+              <i class="ti ti-brand-mastercard" aria-hidden="true"></i> Payer avec KKiaPay
             </button>
           </div>
           <div style="font-size:.72rem;opacity:.65;margin-top:.75rem;">
@@ -206,7 +207,7 @@
       <!-- Actions -->
       @if($reservation->peutEtreAnnulee())
       <div class="info-section">
-        <h6><i class="ti ti-settings"></i> Actions</h6>
+        <h6><i class="ti ti-settings" aria-hidden="true"></i> Actions</h6>
         <form method="POST" action="{{ route('client.reservations.cancel', $reservation) }}"
               onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
           @csrf
@@ -216,7 +217,7 @@
                    placeholder="Ex: Article trouvé ailleurs..." maxlength="200">
           </div>
           <button type="submit" class="btn btn-sm btn-outline-danger">
-            <i class="ti ti-x me-1"></i> Annuler la réservation
+            <i class="ti ti-x me-1" aria-hidden="true"></i> Annuler la réservation
           </button>
         </form>
       </div>
@@ -228,15 +229,15 @@
 
       <!-- Pharmacie -->
       <div class="info-section">
-        <h6><i class="ti ti-building-store"></i> Pharmacie</h6>
+        <h6><i class="ti ti-building-store" aria-hidden="true"></i> Pharmacie</h6>
         <div class="fw-semibold">{{ $reservation->pharmacie->nom }}</div>
-        <div class="text-muted small mt-1"><i class="ti ti-map-pin"></i> {{ $reservation->pharmacie->adresse }}</div>
-        <div class="text-muted small"><i class="ti ti-phone"></i> {{ $reservation->pharmacie->telephone }}</div>
+        <div class="text-muted small mt-1"><i class="ti ti-map-pin" aria-hidden="true"></i> {{ $reservation->pharmacie->adresse }}</div>
+        <div class="text-muted small"><i class="ti ti-phone" aria-hidden="true"></i> {{ $reservation->pharmacie->telephone }}</div>
       </div>
 
       <!-- Progression -->
       <div class="info-section">
-        <h6><i class="ti ti-list-check"></i> Progression</h6>
+        <h6><i class="ti ti-list-check" aria-hidden="true"></i> Progression</h6>
         @php
           $statuts = ['EN_ATTENTE','CONFIRMEE','PRETE','RETIREE'];
           $currentIdx = array_search($reservation->statut, $statuts);
@@ -246,7 +247,7 @@
           @php $idx = array_search($s, $statuts); @endphp
           <div class="timeline-item">
             <div class="tl-dot {{ $currentIdx > $idx ? 'done' : ($currentIdx === $idx ? 'active' : 'wait') }}">
-              <i class="ti {{ $currentIdx > $idx ? 'ti-check' : ($currentIdx === $idx ? 'ti-circle' : 'ti-circle-dashed') }}"></i>
+              <i class="ti {{ $currentIdx > $idx ? 'ti-check' : ($currentIdx === $idx ? 'ti-circle' : 'ti-circle-dashed') }}" aria-hidden="true"></i>
             </div>
             <div style="padding-top:.3rem;">
               <div style="font-size:.82rem;font-weight:{{ $currentIdx === $idx ? '700' : '500' }};
@@ -258,7 +259,7 @@
 
         @if(in_array($reservation->statut, ['ANNULEE','EXPIREE']))
           <div class="mt-2 p-2 rounded" style="background:#fef2f2;font-size:.8rem;color:#dc2626;">
-            <i class="ti ti-alert-circle"></i>
+            <i class="ti ti-alert-circle" aria-hidden="true"></i>
             Réservation {{ strtolower($reservation->labelStatut()) }}
             @if($reservation->motif_annulation) : {{ $reservation->motif_annulation }} @endif
           </div>

@@ -29,12 +29,13 @@
       justify-content: center; color: #9333ea; font-size: 1.3rem; flex-shrink: 0;
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('client._sidebar', ['active' => 'ordonnances'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
   <h4 class="fw-bold mb-1">Mes ordonnances</h4>
   <p class="text-muted mb-4">Documents liés aux réservations et décisions de la pharmacie.</p>
   @include('components.form-errors')

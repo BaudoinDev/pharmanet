@@ -38,12 +38,13 @@
     .filter-tab.active { background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12);border:1px solid #e0e0e0; }
     .filter-tab:not(.active):hover { color: #5ab832; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('client._sidebar', ['active' => 'reservations'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <div class="mb-4">
     <h4 class="fw-bold mb-1">Mes Réservations</h4>
@@ -51,18 +52,21 @@
   </div>
 
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <div class="filter-tabs" id="filterTabs">
-      <button class="filter-tab active" data-filter="toutes">Toutes</button>
-      <button class="filter-tab" data-filter="EN_ATTENTE">En attente</button>
-      <button class="filter-tab" data-filter="CONFIRMEE">Confirmées</button>
-      <button class="filter-tab" data-filter="PRETE">Prêtes</button>
-      <button class="filter-tab" data-filter="RETIREE">Retirées</button>
-      <button class="filter-tab" data-filter="ANNULEE">Annulées</button>
-    </div>
+    <nav class="filter-tabs" aria-label="Filtrer les réservations">
+      @foreach(['' => 'Toutes', 'EN_ATTENTE' => 'En attente', 'CONFIRMEE' => 'Confirmées', 'PRETE' => 'Prêtes', 'RETIREE' => 'Retirées', 'ANNULEE' => 'Annulées', 'EXPIREE' => 'Expirées'] as $value => $label)
+      <a class="filter-tab {{ request('statut', '') === $value ? 'active' : '' }}" href="{{ route('client.reservations.index', array_filter(['statut' => $value, 'search' => request('search')])) }}" @if(request('statut', '') === $value) aria-current="page" @endif>{{ $label }}</a>
+      @endforeach
+    </nav>
+    <form method="GET" class="search-wrap">
+      <label class="pn-sr-only" for="reservation-search">Rechercher une réservation ou une pharmacie</label>
+      <input id="reservation-search" class="form-control" type="search" name="search" maxlength="100" value="{{ request('search') }}" placeholder="Réservation, pharmacie…">
+      @if(request('statut'))<input type="hidden" name="statut" value="{{ request('statut') }}">@endif
+      <button class="btn btn-outline-success mt-2" type="submit">Rechercher</button>
+    </form>
   </div>
 
   <div class="card-white">
-    <table class="table-clean" id="resaTable">
+    <div class="pn-table-scroll" role="region" aria-label="Tableau défilant horizontalement" tabindex="0"><table class="table-clean" id="resaTable">
       <thead>
         <tr>
           <th>N° Réservation</th>
@@ -92,15 +96,15 @@
           </td>
           <td>
             <div class="d-flex gap-1">
-              <a href="{{ route('client.reservations.show', $resa) }}" class="btn-action" title="Voir détails">
-                <i class="ti ti-eye"></i>
+              <a href="{{ route('client.reservations.show', $resa) }}" class="btn-action" title="Voir détails" aria-label="Voir détails">
+                <i class="ti ti-eye" aria-hidden="true"></i>
               </a>
               @if($resa->peutEtreAnnulee())
                 <form method="POST" action="{{ route('client.reservations.cancel', $resa) }}"
                       onsubmit="return confirm('Annuler cette réservation ?')">
                   @csrf
-                  <button type="submit" class="btn-action" style="color:#dc2626;" title="Annuler">
-                    <i class="ti ti-x"></i>
+                  <button type="submit" class="btn-action" style="color:#dc2626;" title="Annuler" aria-label="Annuler">
+                    <i class="ti ti-x" aria-hidden="true"></i>
                   </button>
                 </form>
               @endif
@@ -111,14 +115,14 @@
         <tr>
           <td colspan="6">
             <div style="text-align:center;padding:3rem;color:#9ca3af;">
-              <i class="ti ti-calendar-off" style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>
-              Aucune réservation pour le moment.
+              <i class="ti ti-calendar-off" style="font-size:2rem;display:block;margin-bottom:.5rem;" aria-hidden="true"></i>
+              Aucune réservation ne correspond à ces critères. <a href="{{ route('client.reservations.index') }}">Afficher toutes les réservations</a>.
             </div>
           </td>
         </tr>
         @endforelse
       </tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="mt-3 d-flex justify-content-center">
@@ -129,17 +133,6 @@
 
 @include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  document.querySelectorAll('#filterTabs .filter-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#filterTabs .filter-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const filter = btn.dataset.filter;
-      document.querySelectorAll('#resaTable tbody tr').forEach(tr => {
-        tr.style.display = (filter === 'toutes' || tr.dataset.statut === filter) ? '' : 'none';
-      });
-    });
-  });
-</script>
+
 </body>
 </html>

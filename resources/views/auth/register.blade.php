@@ -121,6 +121,7 @@
       .panel-right { width: 100%; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
@@ -333,7 +334,7 @@
 
       @if ($errors->any())
         <div class="alert-error">
-          <i class="ti ti-alert-circle"></i> {{ $errors->first() }}
+          <i class="ti ti-alert-circle" aria-hidden="true"></i> {{ $errors->first() }}
         </div>
       @endif
 
@@ -365,7 +366,7 @@
             <div class="input-icon-wrap">
               <input type="date" name="date_naissance" value="{{ old('date_naissance') }}"
                 class="form-control @error('date_naissance') is-invalid @enderror" required>
-              <i class="ti ti-calendar"></i>
+              <i class="ti ti-calendar" aria-hidden="true"></i>
             </div>
             @error('date_naissance')<div class="error-text">{{ $message }}</div>@enderror
           </div>
@@ -388,7 +389,7 @@
             <input type="email" name="email" value="{{ old('email') }}"
               class="form-control @error('email') is-invalid @enderror"
               placeholder="exemple@email.com" required autocomplete="username">
-            <i class="ti ti-mail"></i>
+            <i class="ti ti-mail" aria-hidden="true"></i>
           </div>
           @error('email')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -400,7 +401,7 @@
               <input type="tel" name="telephone" value="{{ old('telephone') }}"
                 class="form-control @error('telephone') is-invalid @enderror"
                 placeholder="06 XX XX XX XX" required>
-              <i class="ti ti-phone"></i>
+              <i class="ti ti-phone" aria-hidden="true"></i>
             </div>
             @error('telephone')<div class="error-text">{{ $message }}</div>@enderror
           </div>
@@ -410,7 +411,7 @@
               <input type="text" name="adresse" value="{{ old('adresse') }}"
                 class="form-control @error('adresse') is-invalid @enderror"
                 placeholder="Rue, Ville">
-              <i class="ti ti-map-pin"></i>
+              <i class="ti ti-map-pin" aria-hidden="true"></i>
             </div>
             @error('adresse')<div class="error-text">{{ $message }}</div>@enderror
           </div>
@@ -424,7 +425,7 @@
             <input type="password" name="password" id="password"
               class="form-control @error('password') is-invalid @enderror"
               placeholder="Minimum 8 caractères" required autocomplete="new-password">
-            <i class="ti ti-eye toggle-pwd" onclick="togglePwd('password', this)"></i>
+            <i class="ti ti-eye toggle-pwd" onclick="togglePwd('password', this)" aria-hidden="true"></i>
           </div>
           @error('password')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -435,12 +436,12 @@
             <input type="password" name="password_confirmation" id="password_confirmation"
               class="form-control" placeholder="Répétez le mot de passe"
               required autocomplete="new-password">
-            <i class="ti ti-eye toggle-pwd" onclick="togglePwd('password_confirmation', this)"></i>
+            <i class="ti ti-eye toggle-pwd" onclick="togglePwd('password_confirmation', this)" aria-hidden="true"></i>
           </div>
         </div>
 
         <button type="submit" class="btn-register">
-          <i class="ti ti-user-plus me-1"></i> Créer mon compte
+          <i class="ti ti-user-plus me-1" aria-hidden="true"></i> Créer mon compte
         </button>
 
         <div class="divider"></div>

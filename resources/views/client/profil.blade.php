@@ -31,12 +31,13 @@
       transform: translateY(-50%); color: #9ca3af; font-size: 1rem; cursor: pointer;
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('client._sidebar', ['active' => 'profil'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <div class="mb-4">
     <h4 class="fw-bold mb-1">Mon Profil</h4>
@@ -127,21 +128,21 @@
               <label class="form-label">Nouveau mot de passe</label>
               <div class="input-icon-wrap">
                 <input type="password" name="password" id="pwd" class="form-control" placeholder="••••••••">
-                <i class="ti ti-eye" onclick="togglePwd('pwd',this)"></i>
+                <i class="ti ti-eye" onclick="togglePwd('pwd',this)" aria-hidden="true"></i>
               </div>
             </div>
             <div class="col-6">
               <label class="form-label">Confirmer</label>
               <div class="input-icon-wrap">
                 <input type="password" name="password_confirmation" id="pwd2" class="form-control" placeholder="••••••••">
-                <i class="ti ti-eye" onclick="togglePwd('pwd2',this)"></i>
+                <i class="ti ti-eye" onclick="togglePwd('pwd2',this)" aria-hidden="true"></i>
               </div>
             </div>
           </div>
         </div>
 
         <button type="submit" class="btn-green">
-          <i class="ti ti-device-floppy me-1"></i> Enregistrer les modifications
+          <i class="ti ti-device-floppy me-1" aria-hidden="true"></i> Enregistrer les modifications
         </button>
 
       </div>
@@ -173,7 +174,7 @@
           <h6 class="fw-bold mb-1" style="color:#dc2626;">Zone sensible</h6>
           <p class="text-muted small mb-3">La suppression de votre compte est irréversible.</p>
           <button type="button" class="btn-danger-outline w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
-            <i class="ti ti-trash me-1"></i> Supprimer mon compte
+            <i class="ti ti-trash me-1" aria-hidden="true"></i> Supprimer mon compte
           </button>
         </div>
 
@@ -189,7 +190,7 @@
     <div class="modal-content" style="border-radius:1rem;border:none;">
       <div class="modal-body text-center p-4">
         <div style="width:56px;height:56px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;">
-          <i class="ti ti-alert-triangle" style="font-size:1.5rem;color:#dc2626;"></i>
+          <i class="ti ti-alert-triangle" style="font-size:1.5rem;color:#dc2626;" aria-hidden="true"></i>
         </div>
         <h5 class="fw-bold mb-1">Supprimer le compte ?</h5>
         <p class="text-muted small mb-3">Cette action est irréversible. Toutes vos données seront définitivement supprimées.</p>

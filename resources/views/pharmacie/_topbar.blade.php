@@ -20,14 +20,14 @@
 
     {{-- Cloche --}}
     <div class="notif-wrap" id="notifWrap">
-      <button class="notif-btn" id="notifBtn" onclick="toggleNotif(event)" title="Notifications">
+      <button class="notif-btn" id="notifBtn" data-pn-notification-toggle aria-controls="notifDropdown" aria-expanded="false" aria-label="Notifications" title="Notifications">
         <i class="ti ti-bell"></i>
         @if($notifCount > 0)
           <span class="notif-badge">{{ $notifCount > 9 ? '9+' : $notifCount }}</span>
         @endif
       </button>
 
-      <div class="notif-dropdown" id="notifDropdown">
+      <div class="notif-dropdown" id="notifDropdown" data-pn-notifications hidden aria-label="Notifications">
         <div class="notif-header">
           <span class="fw-bold" style="font-size:.875rem;">Notifications</span>
           @if($notifCount > 0)
@@ -40,13 +40,13 @@
         </div>
 
         @forelse($notifRecentes as $cmd)
-        <a href="{{ route('pharmacie.reservations.index') }}" class="notif-item">
+        <a href="{{ route('pharmacie.reservations.show', $cmd) }}" class="notif-item">
           <div class="notif-icon" style="background:#fff7ed;">
             <i class="ti ti-shopping-bag" style="color:#ea580c;"></i>
           </div>
           <div style="min-width:0;flex:1;">
             <div class="fw-semibold" style="font-size:.82rem;color:#111;">
-              Commande #{{ str_pad($cmd->id, 4, '0', STR_PAD_LEFT) }}
+              Réservation {{ $cmd->numero_reservation }}
             </div>
             <div class="text-muted" style="font-size:.75rem;">
               {{ $cmd->client->prenom ?? '' }} {{ $cmd->client->nom ?? 'Client inconnu' }}
@@ -85,16 +85,3 @@
     </div>
   </div>
 </header>
-
-<script>
-function toggleNotif(e) {
-  e.stopPropagation();
-  document.getElementById('notifDropdown').classList.toggle('open');
-}
-document.addEventListener('click', function(e) {
-  const wrap = document.getElementById('notifWrap');
-  if (wrap && !wrap.contains(e.target)) {
-    document.getElementById('notifDropdown').classList.remove('open');
-  }
-});
-</script>

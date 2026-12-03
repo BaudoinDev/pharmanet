@@ -1,4 +1,5 @@
-<aside class="sidebar">
+<aside class="sidebar" id="workspace-navigation" aria-label="Navigation principale">
+  <button type="button" class="pn-icon-button pn-menu-close" data-pn-close aria-label="Fermer le menu"><i class="ti ti-x" aria-hidden="true"></i></button>
   <div class="sidebar-logo">
     <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none">
       <svg width="30" height="30" viewBox="0 0 402 382" xmlns="http://www.w3.org/2000/svg">
@@ -16,32 +17,32 @@
     <ul class="list-unstyled mb-0">
       <li>
         <a href="{{ route('pharmacie.dashboard') }}" class="nav-link {{ ($active ?? '') === 'dashboard' ? 'active' : '' }}">
-          <i class="ti ti-layout-dashboard"></i> Tableau de bord
+          <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Tableau de bord
         </a>
       </li>
       <li>
         <a href="{{ route('pharmacie.reservations.index') }}" class="nav-link {{ ($active ?? '') === 'reservations' ? 'active' : '' }}">
-          <i class="ti ti-calendar-check"></i> Réservations
+          <i class="ti ti-calendar-check" aria-hidden="true"></i> Réservations
         </a>
       </li>
       <li>
         <a href="{{ route('pharmacie.ordonnances') }}" class="nav-link {{ ($active ?? '') === 'ordonnances' ? 'active' : '' }}">
-          <i class="ti ti-file-description"></i> Ordonnances
+          <i class="ti ti-file-description" aria-hidden="true"></i> Ordonnances
         </a>
       </li>
       <li>
         <a href="{{ route('pharmacie.medicaments') }}" class="nav-link {{ ($active ?? '') === 'medicaments' ? 'active' : '' }}">
-          <i class="ti ti-pill"></i> Médicaments
+          <i class="ti ti-pill" aria-hidden="true"></i> Médicaments
         </a>
       </li>
       <li>
         <a href="{{ route('pharmacie.categories') }}" class="nav-link {{ ($active ?? '') === 'categories' ? 'active' : '' }}">
-          <i class="ti ti-tag"></i> Catégories
+          <i class="ti ti-tag" aria-hidden="true"></i> Catégories
         </a>
       </li>
       <li>
         <a href="{{ route('pharmacie.parametres') }}" class="nav-link {{ ($active ?? '') === 'parametres' ? 'active' : '' }}">
-          <i class="ti ti-settings"></i> Paramètres
+          <i class="ti ti-settings" aria-hidden="true"></i> Paramètres
         </a>
       </li>
     </ul>
@@ -60,8 +61,10 @@
     <form method="POST" action="{{ route('logout') }}">
       @csrf
       <button type="submit" class="btn-logout">
-        <i class="ti ti-logout"></i> Déconnexion
+        <i class="ti ti-logout" aria-hidden="true"></i> Déconnexion
       </button>
     </form>
   </div>
 </aside>
+
+@include('components.workspace-shell')

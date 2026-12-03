@@ -10,6 +10,7 @@
     'lngInputId' => null,
 ])
 
+@if(filled(config('googlemaps.api_key')))
 <div id="{{ $id }}"
      style="width:100%;height:{{ $height }};border-radius:.75rem;overflow:hidden;background:#e8f5e9;">
 </div>
@@ -17,15 +18,15 @@
 <script>
 (function() {
   var CFG = {
-    id        : '{{ $id }}',
-    lat       : {{ (float)($lat ?? config('googlemaps.default_lat')) }},
-    lng       : {{ (float)($lng ?? config('googlemaps.default_lng')) }},
-    zoom      : {{ (int)$zoom }},
-    search    : {{ $showSearch ? 'true' : 'false' }},
-    inputId   : {{ $inputId    ? "'" . $inputId    . "'" : 'null' }},
-    latIn     : {{ $latInputId ? "'" . $latInputId . "'" : 'null' }},
-    lngIn     : {{ $lngInputId ? "'" . $lngInputId . "'" : 'null' }},
-    hasMarker : {{ ($lat && $lng) ? 'true' : 'false' }},
+    id        : @js($id),
+    lat       : @js((float) ($lat ?? config('googlemaps.default_lat'))),
+    lng       : @js((float) ($lng ?? config('googlemaps.default_lng'))),
+    zoom      : @js((int) $zoom),
+    search    : @js((bool) $showSearch),
+    inputId   : @js($inputId),
+    latIn     : @js($latInputId),
+    lngIn     : @js($lngInputId),
+    hasMarker : @js($lat !== null && $lng !== null),
   };
 
   function initMap() {
@@ -43,7 +44,7 @@
       if (!input) return;
 
       var ac = new google.maps.places.Autocomplete(input, {
-        componentRestrictions: { country: '{{ config('googlemaps.default_country') }}' },
+        componentRestrictions: { country: @js(config('googlemaps.default_country')) },
         fields: ['geometry', 'formatted_address'],
       });
 
@@ -85,3 +86,7 @@
   src="https://maps.googleapis.com/maps/api/js?key={{ config('googlemaps.api_key') }}&libraries=places&callback=__gmInit">
 </script>
 @endonce
+
+@else
+<p class="small text-muted mb-0" role="status">La carte est indisponible. Vous pouvez saisir votre adresse et poursuivre l’inscription.</p>
+@endif

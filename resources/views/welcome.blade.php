@@ -446,20 +446,21 @@
       .navbar { padding: .75rem 1rem; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 {{-- ══ NAVBAR ══════════════════════════════════════════════════════════ --}}
 <nav class="navbar">
   <a href="{{ url('/') }}" class="nav-logo">
-    <div class="logo-icon"><i class="ti ti-pill"></i></div>
+    <div class="logo-icon"><i class="ti ti-pill" aria-hidden="true"></i></div>
     Pharma<span>Net</span>
   </a>
 
   <div class="nav-right">
     <a href="#recherche" class="nav-link-plain">Rechercher</a>
-    <button class="nav-cart" onclick="toggleCart()" id="cartToggle" title="Ma réservation en cours">
-      <i class="ti ti-shopping-bag" style="font-size:1rem;color:#475569;"></i>
+    <button class="nav-cart" onclick="toggleCart()" id="cartToggle" aria-controls="cartDrawer" aria-expanded="false" title="Ma réservation en cours" aria-label="Ma réservation en cours">
+      <i class="ti ti-shopping-bag" style="font-size:1rem;color:#475569;" aria-hidden="true"></i>
       <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
     </button>
 
@@ -500,7 +501,7 @@
   <div class="hero-content">
 
     <div class="hero-badge">
-      <i class="ti ti-sparkles"></i>
+      <i class="ti ti-sparkles" aria-hidden="true"></i>
       Trouvez vos médicaments en un clic
     </div>
 
@@ -517,36 +518,38 @@
     {{-- Search bar --}}
     <div class="search-bar">
       <div class="search-input-wrap">
-        <i class="ti ti-search"></i>
-        <input type="text" id="searchInput" placeholder="Nom du médicament, principe actif…"
-               autocomplete="off" onkeydown="if(event.key==='Enter') doSearch()">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" aria-label="Nom du médicament" maxlength="100" aria-describedby="search-feedback" placeholder="Nom du médicament…"
+               autocomplete="off">
       </div>
 
       <div class="search-divider"></div>
 
-      <button class="location-btn" onclick="useGeolocation()">
-        <i class="ti ti-map-pin"></i> Autour de moi
+      <button type="button" class="location-btn" id="locationButton" aria-describedby="location-feedback" onclick="useGeolocation()">
+        <i class="ti ti-map-pin" aria-hidden="true"></i> Autour de moi
       </button>
 
-      <button class="btn-search" onclick="doSearch()">
+      <button type="button" class="btn-search" onclick="doSearch()">
         Rechercher
       </button>
     </div>
 
+    <p id="search-feedback" class="pn-search-feedback" role="status" aria-live="polite"></p>
+    <p id="location-feedback" class="pn-search-feedback" role="status">La localisation est facultative ; la recherche fonctionne sans elle.</p>
     {{-- Features --}}
     <div class="features-strip">
       <div class="feature-item">
-        <div class="feature-icon blue"><i class="ti ti-map-pin"></i></div>
+        <div class="feature-icon blue"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
         <strong>Proximité</strong>
         <p>Résultats triés par distance de votre position actuelle.</p>
       </div>
       <div class="feature-item">
-        <div class="feature-icon green"><i class="ti ti-clock"></i></div>
+        <div class="feature-icon green"><i class="ti ti-clock" aria-hidden="true"></i></div>
         <strong>Temps Réel</strong>
         <p>Disponibilité des stocks et statut de garde mis à jour.</p>
       </div>
       <div class="feature-item">
-        <div class="feature-icon green"><i class="ti ti-shield-check"></i></div>
+        <div class="feature-icon green"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
         <strong>Sécurisé</strong>
         <p>Validation d'ordonnance par des pharmaciens certifiés.</p>
       </div>
@@ -556,7 +559,7 @@
 </section>
 
 {{-- ══ RESULTS ══════════════════════════════════════════════════════════ --}}
-<section class="results-section" id="resultsSection">
+<section class="results-section" id="resultsSection" aria-busy="false" aria-labelledby="resultsTitle">
   <div style="max-width:1100px;margin:0 auto;">
     <div class="results-header">
       <h2 id="resultsTitle">Résultats</h2>
@@ -593,13 +596,13 @@
 
 {{-- ══ CART DRAWER ══════════════════════════════════════════════════════ --}}
 <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
-<div class="cart-drawer" id="cartDrawer">
+<div class="cart-drawer" id="cartDrawer" aria-label="Réservation en cours">
   <div class="cart-header">
-    <h5><i class="ti ti-calendar-check" style="color:#16a34a;"></i> Réservation en cours</h5>
-    <button class="cart-close" onclick="toggleCart()"><i class="ti ti-x"></i></button>
+    <h5><i class="ti ti-calendar-check" style="color:#16a34a;" aria-hidden="true"></i> Réservation en cours</h5>
+    <button type="button" class="cart-close" onclick="toggleCart()" aria-label="Fermer le panier"><i class="ti ti-x" aria-hidden="true"></i></button>
   </div>
   <div class="cart-pharmacie" id="cartPharmacieBar" style="display:none;">
-    <i class="ti ti-building-store"></i>
+    <i class="ti ti-building-store" aria-hidden="true"></i>
     <span id="cartPharmacieName"></span>
   </div>
   <div class="cart-body" id="cartBody"></div>
@@ -616,7 +619,7 @@
         <textarea id="checkout-comment" name="commentaire" form="reservationForm" maxlength="500" class="form-control mb-2" rows="2"></textarea>
         <p id="checkout-error" role="alert" tabindex="-1" style="color:#b91c1c;font-size:.85rem;"></p>
         <button id="reserve-button" class="btn-reserver" onclick="submitReservation()">
-          <i class="ti ti-check"></i> Confirmer la réservation
+          <i class="ti ti-check" aria-hidden="true"></i> Confirmer la réservation
         </button>
       @else
         <p style="font-size:.8rem;color:#6b7280;text-align:center;margin-bottom:.5rem;">
@@ -625,11 +628,11 @@
       @endif
     @else
       <a href="{{ route('login') }}" class="btn-reserver" style="display:block;text-align:center;text-decoration:none;">
-        <i class="ti ti-login"></i> Se connecter pour réserver
+        <i class="ti ti-login" aria-hidden="true"></i> Se connecter pour réserver
       </a>
     @endauth
     <p class="cart-legal">
-      <i class="ti ti-info-circle"></i>
+      <i class="ti ti-info-circle" aria-hidden="true"></i>
       Réservation uniquement — retrait obligatoire en pharmacie sous 24–48h.
       La vente en ligne de médicaments est interdite au Bénin.
     </p>
@@ -656,14 +659,20 @@ const SEARCH_URL = '{{ route('recherche') }}';
 let userLat = null, userLng = null;
 
 /* ── Geolocation ─────────────────────────────────────────────────── */
-function useGeolocation() {
-  if (!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(pos => {
-    userLat = pos.coords.latitude;
-    userLng = pos.coords.longitude;
-    const q = document.getElementById('searchInput').value.trim();
-    if (q.length >= 2) doSearch();
-  });
+async function useGeolocation() {
+  const button = document.getElementById('locationButton');
+  const feedback = document.getElementById('location-feedback');
+  button.disabled = true;
+  feedback.textContent = 'Localisation en cours…';
+  try {
+    const position = await fetchPosition();
+    userLat = position.coords.latitude;
+    userLng = position.coords.longitude;
+    feedback.textContent = 'Localisation activée. Les résultats sont triés par distance.';
+    if (document.getElementById('searchInput').value.trim().length >= 2) await doSearch();
+  } catch {
+    feedback.textContent = 'Localisation indisponible ou refusée. Vous pouvez rechercher sans localisation.';
+  } finally { button.disabled = false; }
 }
 
 /* ── Distance (Haversine) ────────────────────────────────────────── */
@@ -686,55 +695,61 @@ function fetchPosition(timeout = 5000) {
 }
 
 /* ── Search ──────────────────────────────────────────────────────── */
+let searchSequence = 0;
+let pendingSearch;
+function searchMessage(message, error = false) {
+  const feedback = document.getElementById('search-feedback');
+  feedback.textContent = message;
+  feedback.dataset.error = String(error);
+}
 async function doSearch() {
-  const q = document.getElementById('searchInput').value.trim();
-  if (q.length < 2) return;
-
-  const btn = document.querySelector('.btn-search');
-  btn.textContent = '…';
-  btn.disabled = true;
-
-  // Demander la géolocalisation automatiquement si pas encore obtenue
-  if (userLat === null) {
-    try {
-      const pos = await fetchPosition(4000);
-      userLat = pos.coords.latitude;
-      userLng = pos.coords.longitude;
-    } catch(e) {
-      // Refusée ou indisponible — on recherche quand même sans distance
-    }
+  const sequence = ++searchSequence;
+  pendingSearch?.abort();
+  const input = document.getElementById('searchInput');
+  const query = input.value.trim();
+  const button = document.querySelector('.btn-search');
+  const section = document.getElementById('resultsSection');
+  if (query.length < 2) {
+    section.classList.remove('visible');
+    section.setAttribute('aria-busy', 'false');
+    button.textContent = 'Rechercher';
+    button.disabled = false;
+    searchMessage('Saisissez au moins deux caractères.');
+    return;
   }
-
+  pendingSearch = new AbortController();
+  const controller = pendingSearch;
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  button.textContent = 'Recherche…';
+  section.classList.add('visible');
+  section.setAttribute('aria-busy', 'true');
+  searchMessage('Recherche en cours…');
   try {
-    let url = `${SEARCH_URL}?q=${encodeURIComponent(q)}`;
-    if (userLat !== null) url += `&lat=${userLat}&lng=${userLng}`;
-    const res  = await fetch(url);
-    const data = await res.json();
-
-    // Calcul distance côté client si coordonnées disponibles
-    const results = (data.results || []).map(r => {
-      if (userLat !== null && r.lat && r.lng) {
-        r.distance = haversine(userLat, userLng, r.lat, r.lng);
-      }
-      return r;
+    const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(query)}`, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('search-unavailable');
+    const data = await response.json();
+    if (sequence !== searchSequence) return;
+    if (!Array.isArray(data.results)) throw new Error('invalid-search-response');
+    const results = data.results.map(result => {
+      if (userLat !== null && Number.isFinite(result.lat) && Number.isFinite(result.lng)) result.distance = haversine(userLat, userLng, result.lat, result.lng);
+      return result;
     });
-
-    // Re-trier par distance si connue, puis par disponibilité
-    if (userLat !== null) {
-      results.sort((a, b) => {
-        if (a.distance != null && b.distance != null) return a.distance - b.distance;
-        if (a.distance != null) return -1;
-        if (b.distance != null) return  1;
-        return (b.disponible ? 1 : 0) - (a.disponible ? 1 : 0);
-      });
-    }
-
-    renderResults(q, results);
-  } catch(e) {
-    renderResults(q, []);
+    if (userLat !== null) results.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    renderResults(query, results);
+    searchMessage(data.truncated ? '40 résultats affichés au maximum. Précisez le nom pour affiner la recherche.' : `${results.length} résultat${results.length > 1 ? 's' : ''} affiché${results.length > 1 ? 's' : ''}.`);
+  } catch (error) {
+    if (sequence !== searchSequence) return;
+    document.getElementById('resultsTitle').textContent = 'Recherche indisponible';
+    document.getElementById('resultsSubtitle').textContent = 'Réessayez dans quelques instants. Votre panier est conservé.';
+    document.getElementById('resultsGrid').innerHTML = '<button type="button" class="pn-search-retry" onclick="doSearch()">Réessayer la recherche</button>';
+    searchMessage('La recherche n’a pas abouti. Vérifiez la connexion puis réessayez.', true);
   } finally {
-    btn.textContent = 'Rechercher';
-    btn.disabled = false;
+    clearTimeout(timeout);
+    if (sequence === searchSequence) {
+      button.textContent = 'Rechercher';
+      button.disabled = false;
+      section.setAttribute('aria-busy', 'false');
+    }
   }
 }
 
@@ -748,12 +763,12 @@ function renderResults(q, results) {
   section.classList.add('visible');
   title.textContent   = `Résultats pour "${q}"`;
   subtitle.textContent = results.length > 0
-    ? `${results.length} disponibilité${results.length > 1 ? 's' : ''} trouvée${results.length > 1 ? 's' : ''} près de chez vous`
+    ? `${results.length} disponibilité${results.length > 1 ? 's' : ''} trouvée${results.length > 1 ? 's' : ''}${userLat === null ? ' dans les pharmacies' : ' près de chez vous'}`
     : '';
 
   if (results.length === 0) {
     grid.innerHTML = `<div class="no-results" style="grid-column:1/-1;">
-      <i class="ti ti-mood-sad"></i>
+      <i class="ti ti-mood-sad" aria-hidden="true"></i>
       Aucun médicament trouvé pour "<strong>${PNSafe.text(q)}</strong>".<br>
       <span style="font-size:.85rem;">Essayez un autre nom ou vérifiez l'orthographe.</span>
     </div>`;
@@ -768,23 +783,23 @@ function renderResults(q, results) {
 function buildCard(r) {
   r = { ...r, medicament_id: PNSafe.id(r.medicament_id), pharmacie_id: PNSafe.id(r.pharmacie_id), prix: Number.isFinite(Number(r.prix)) ? Number(r.prix) : 0 };
   const prescriptionBadge = r.prescription
-    ? `<span class="badge-prescription"><i class="ti ti-alert-circle"></i> Ordonnance</span>` : '';
+    ? `<span class="badge-prescription"><i class="ti ti-alert-circle" aria-hidden="true"></i> Ordonnance</span>` : '';
 
   const gardeBadge = r.garde
-    ? `<span class="badge-garde"><i class="ti ti-moon"></i> De Garde</span>` : '';
+    ? `<span class="badge-garde"><i class="ti ti-moon" aria-hidden="true"></i> De Garde</span>` : '';
 
   let stockBadge;
   if (!r.disponible) {
-    stockBadge = `<span class="badge-rupture"><i class="ti ti-x"></i> Rupture</span>`;
+    stockBadge = `<span class="badge-rupture"><i class="ti ti-x" aria-hidden="true"></i> Rupture</span>`;
   } else if (r.stock <= 5) {
-    stockBadge = `<span class="badge-stock-low"><i class="ti ti-alert-triangle"></i> Stock Limité</span>`;
+    stockBadge = `<span class="badge-stock-low"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Stock Limité</span>`;
   } else {
-    stockBadge = `<span class="badge-stock-ok"><i class="ti ti-circle-check"></i> En Stock</span>`;
+    stockBadge = `<span class="badge-stock-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> En Stock</span>`;
   }
 
   const logoHtml = r.logo
     ? `<img src="${PNSafe.text(PNSafe.url(r.logo))}" alt="${PNSafe.text(r.pharmacie_nom)}">`
-    : `<i class="ti ti-building-store"></i>`;
+    : `<i class="ti ti-building-store" aria-hidden="true"></i>`;
 
   let distanceBadge = '';
   if (r.distance != null) {
@@ -792,7 +807,7 @@ function buildCard(r) {
     const label = km < 1
       ? `${Math.round(km * 1000)} m`
       : `${km.toFixed(1)} km`;
-    distanceBadge = `<span class="badge-distance"><i class="ti ti-map-pin"></i> ${label}</span>`;
+    distanceBadge = `<span class="badge-distance"><i class="ti ti-map-pin" aria-hidden="true"></i> ${label}</span>`;
   }
 
   const prix = r.prix > 0
@@ -800,8 +815,8 @@ function buildCard(r) {
     : `<span style="color:#94a3b8;">Prix non renseigné</span>`;
 
   const addBtn = r.disponible && r.medicament_id && r.pharmacie_id
-    ? `<button class="btn-ajouter" data-add-med="${r.medicament_id}" data-pharmacie="${r.pharmacie_id}" data-med-name="${PNSafe.text(r.medicament_nom)}" data-pharm-name="${PNSafe.text(r.pharmacie_nom)}" data-prix="${r.prix}"><i class="ti ti-calendar-check"></i> Réserver</button>`
-    : `<button class="btn-ajouter" disabled><i class="ti ti-x"></i> Indisponible</button>`;
+    ? `<button class="btn-ajouter" data-add-med="${r.medicament_id}" data-pharmacie="${r.pharmacie_id}" data-med-name="${PNSafe.text(r.medicament_nom)}" data-pharm-name="${PNSafe.text(r.pharmacie_nom)}" data-prix="${r.prix}"><i class="ti ti-calendar-check" aria-hidden="true"></i> Réserver</button>`
+    : `<button class="btn-ajouter" disabled><i class="ti ti-x" aria-hidden="true"></i> Indisponible</button>`;
 
   const mapsQuery = encodeURIComponent(r.pharmacie_nom + ' ' + r.adresse);
   const itineraireHref = `https://maps.google.com/?q=${mapsQuery}`;
@@ -822,7 +837,7 @@ function buildCard(r) {
         <div>
           <div class="pharmacy-name">${PNSafe.text(r.pharmacie_nom)}</div>
           <div class="pharmacy-addr">
-            <i class="ti ti-map-pin" style="font-size:.75rem;"></i>
+            <i class="ti ti-map-pin" style="font-size:.75rem;" aria-hidden="true"></i>
             ${PNSafe.text(r.adresse || 'Adresse non renseignée')}
           </div>
         </div>
@@ -832,7 +847,7 @@ function buildCard(r) {
       </div>
     </div>
 
-    ${r.telephone ? `<div class="card-meta"><i class="ti ti-phone"></i> ${PNSafe.text(r.telephone)}</div>` : ''}
+    ${r.telephone ? `<div class="card-meta"><i class="ti ti-phone" aria-hidden="true"></i> ${PNSafe.text(r.telephone)}</div>` : ''}
 
     <div class="card-footer-row">
       ${stockBadge}
@@ -842,7 +857,7 @@ function buildCard(r) {
     <div class="card-footer-row">
       <div class="card-actions">
         <a href="${itineraireHref}" target="_blank" class="btn-itineraire">
-          <i class="ti ti-map-pin"></i> Itinéraire
+          <i class="ti ti-map-pin" aria-hidden="true"></i> Itinéraire
         </a>
         ${addBtn}
       </div>
@@ -853,7 +868,8 @@ function buildCard(r) {
 /* ── Search on Enter in navbar link ─────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   const input = document.getElementById('searchInput');
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+  input.addEventListener('input', () => { searchSequence++; pendingSearch?.abort(); document.querySelector('.btn-search').textContent = 'Rechercher'; document.getElementById('resultsSection').classList.remove('visible'); document.getElementById('resultsSection').setAttribute('aria-busy', 'false'); searchMessage('Appuyez sur Entrée ou Rechercher pour lancer la recherche.'); });
   renderCartUI();
   document.getElementById('resultsGrid').addEventListener('click', event => {
     const button = event.target.closest('[data-add-med]');
@@ -970,7 +986,7 @@ function renderCartUI() {
     pharmBar.style.display = 'none';
     footer.style.display   = 'none';
     body.innerHTML = `<div class="cart-empty">
-      <i class="ti ti-calendar-off"></i>
+      <i class="ti ti-calendar-off" aria-hidden="true"></i>
       <p>Votre réservation est vide.<br>Recherchez un médicament et cliquez sur <strong>Réserver</strong>.</p>
     </div>`;
     return;
@@ -991,13 +1007,13 @@ function renderCartUI() {
         <div class="cart-item-prix">${prixUnit}</div>
       </div>
       <div class="qty-ctrl">
-        <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+        <button class="qty-btn" aria-label="Diminuer la quantité de ${PNSafe.text(item.nom)}" onclick="updateQty(${item.id}, -1)">−</button>
         <span class="qty-val">${item.quantite}</span>
-        <button class="qty-btn" onclick="updateQty(${item.id}, +1)">+</button>
+        <button class="qty-btn" aria-label="Augmenter la quantité de ${PNSafe.text(item.nom)}" onclick="updateQty(${item.id}, +1)">+</button>
       </div>
       <div class="cart-item-total">${sousTotal} FCFA</div>
-      <button class="cart-remove" onclick="removeItem(${item.id})" title="Retirer">
-        <i class="ti ti-trash" style="font-size:.9rem;"></i>
+      <button class="cart-remove" onclick="removeItem(${item.id})" title="Retirer" aria-label="Retirer ${PNSafe.text(item.nom)}" aria-label="Retirer">
+        <i class="ti ti-trash" style="font-size:.9rem;" aria-hidden="true"></i>
       </button>
     </div>`;
   }).join('');

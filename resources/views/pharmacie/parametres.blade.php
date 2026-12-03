@@ -20,13 +20,14 @@
     .btn-danger-out { background:none;border:1.5px solid #fca5a5;color:#dc2626;border-radius:.6rem;padding:.5rem 1.1rem;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s; }
     .btn-danger-out:hover { background:#fef2f2; }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'parametres'])
 @include('pharmacie._topbar', ['pageTitle' => 'Paramètres'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <div class="mb-4">
     <h4 class="fw-bold mb-1">Paramètres de la pharmacie</h4>
@@ -34,10 +35,10 @@
   </div>
 
   @if(session('success'))
-    <div class="alert-success-ph"><i class="ti ti-circle-check"></i> {{ session('success') }}</div>
+    <div class="alert-success-ph"><i class="ti ti-circle-check" aria-hidden="true"></i> {{ session('success') }}</div>
   @endif
   @if($errors->any())
-    <div class="alert-error-ph"><i class="ti ti-alert-circle"></i> {{ $errors->first() }}</div>
+    <div class="alert-error-ph"><i class="ti ti-alert-circle" aria-hidden="true"></i> {{ $errors->first() }}</div>
   @endif
 
   <form method="POST" action="{{ route('pharmacie.parametres.update') }}" enctype="multipart/form-data">
@@ -92,7 +93,7 @@
           <div class="section-label">Logo</div>
           <div class="upload-zone" id="logoZone">
             <input type="file" name="logo" accept="image/jpeg,image/png,image/webp" onchange="previewLogo(this)">
-            <i class="ti ti-photo-up" style="font-size:1.5rem;color:#9ca3af;display:block;margin-bottom:.35rem;"></i>
+            <i class="ti ti-photo-up" style="font-size:1.5rem;color:#9ca3af;display:block;margin-bottom:.35rem;" aria-hidden="true"></i>
             <p class="text-muted small mb-0">Cliquez ou glissez une image<br><span style="font-size:.72rem;">JPG, PNG, WEBP — max 2 Mo</span></p>
           </div>
 
@@ -134,21 +135,21 @@
               <label class="form-label">Nouveau mot de passe</label>
               <div class="input-icon-wrap">
                 <input type="password" name="password" id="pwd" class="form-control" placeholder="••••••••">
-                <i class="ti ti-eye toggle" onclick="togglePwd('pwd',this)"></i>
+                <i class="ti ti-eye toggle" onclick="togglePwd('pwd',this)" aria-hidden="true"></i>
               </div>
             </div>
             <div class="col-6">
               <label class="form-label">Confirmer</label>
               <div class="input-icon-wrap">
                 <input type="password" name="password_confirmation" id="pwd2" class="form-control" placeholder="••••••••">
-                <i class="ti ti-eye toggle" onclick="togglePwd('pwd2',this)"></i>
+                <i class="ti ti-eye toggle" onclick="togglePwd('pwd2',this)" aria-hidden="true"></i>
               </div>
             </div>
           </div>
         </div>
 
         <button type="submit" class="btn-green" style="padding:.75rem 2rem;font-size:.95rem;">
-          <i class="ti ti-device-floppy"></i> Enregistrer les modifications
+          <i class="ti ti-device-floppy" aria-hidden="true"></i> Enregistrer les modifications
         </button>
 
       </div>
@@ -183,7 +184,7 @@
           <h6 class="fw-bold mb-1" style="color:#dc2626;">Zone sensible</h6>
           <p class="text-muted small mb-3">La suppression du compte est irréversible et entraînera la perte de toutes vos données.</p>
           <button type="button" class="btn-danger-out w-100" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
-            <i class="ti ti-trash me-1"></i> Supprimer le compte
+            <i class="ti ti-trash me-1" aria-hidden="true"></i> Supprimer le compte
           </button>
         </div>
       </div>
@@ -198,7 +199,7 @@
     <div class="modal-content" style="border-radius:1rem;border:none;">
       <div class="modal-body p-4">
         <div style="width:52px;height:52px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .85rem;">
-          <i class="ti ti-alert-triangle" style="font-size:1.5rem;color:#dc2626;"></i>
+          <i class="ti ti-alert-triangle" style="font-size:1.5rem;color:#dc2626;" aria-hidden="true"></i>
         </div>
         <h5 class="fw-bold text-center mb-1">Supprimer le compte ?</h5>
         <p class="text-muted text-center small mb-3">
@@ -206,7 +207,7 @@
         </p>
 
         @if($errors->has('delete_password'))
-          <div class="alert-error-ph mb-3"><i class="ti ti-alert-circle"></i> {{ $errors->first('delete_password') }}</div>
+          <div class="alert-error-ph mb-3"><i class="ti ti-alert-circle" aria-hidden="true"></i> {{ $errors->first('delete_password') }}</div>
         @endif
 
         <form method="POST" action="{{ route('pharmacie.compte.supprimer') }}">
@@ -219,7 +220,7 @@
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-light flex-fill" data-bs-dismiss="modal">Annuler</button>
             <button type="submit" class="btn btn-danger flex-fill fw-semibold">
-              <i class="ti ti-trash me-1"></i> Supprimer définitivement
+              <i class="ti ti-trash me-1" aria-hidden="true"></i> Supprimer définitivement
             </button>
           </div>
         </form>

@@ -7,12 +7,13 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
   @include('client._styles')
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('client._sidebar', ['active' => 'commandes'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 
   <div class="mb-4">
     <h4 class="fw-bold mb-1">Mes Commandes</h4>
@@ -29,13 +30,13 @@
       <button class="filter-tab" onclick="setFilter(this,'ANNULEE')">Annulées</button>
     </div>
     <div class="search-wrapper">
-      <i class="ti ti-search"></i>
+      <i class="ti ti-search" aria-hidden="true"></i>
       <input type="text" class="search-input" placeholder="Rechercher..." id="searchInput" oninput="filterRows()">
     </div>
   </div>
 
   <div class="card-white">
-    <table class="table-clean" id="commandesTable">
+    <div class="pn-table-scroll" role="region" aria-label="Tableau défilant horizontalement" tabindex="0"><table class="table-clean" id="commandesTable">
       <thead>
         <tr>
           <th>#</th>
@@ -56,7 +57,7 @@
           <td>@include('client._badge_statut', ['statut' => $cmd->statut])</td>
           <td>
             <a href="#" class="btn-action">
-              <i class="ti ti-eye"></i>
+              <i class="ti ti-eye" aria-hidden="true"></i>
             </a>
           </td>
         </tr>
@@ -64,7 +65,7 @@
         <tr><td colspan="6" class="empty-cell">Aucune commande pour le moment</td></tr>
         @endforelse
       </tbody>
-    </table>
+    </table></div>
 
     @if(method_exists($commandes, 'links') && $commandes->hasPages())
     <div class="mt-3 d-flex justify-content-end">

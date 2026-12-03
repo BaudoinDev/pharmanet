@@ -123,6 +123,7 @@
       .panel-right { width: 100%; }
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
@@ -151,7 +152,7 @@
 
       <div class="text-center mb-1">
         <span class="client-badge">
-          <i class="ti ti-user"></i> Espace Client
+          <i class="ti ti-user" aria-hidden="true"></i> Espace Client
         </span>
       </div>
 
@@ -167,7 +168,7 @@
             <input id="email" type="email" name="email" value="{{ old('email') }}"
               class="form-control @error('email') is-invalid @enderror"
               placeholder="mon@email.com" required autofocus autocomplete="username">
-            <i class="ti ti-mail"></i>
+            <i class="ti ti-mail" aria-hidden="true"></i>
           </div>
           @error('email')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -178,7 +179,7 @@
             <input id="password" type="password" name="password"
               class="form-control @error('password') is-invalid @enderror"
               placeholder="••••••••" required autocomplete="current-password">
-            <i class="ti ti-eye" id="togglePwd" onclick="togglePassword()"></i>
+            <i class="ti ti-eye" id="togglePwd" onclick="togglePassword()" aria-hidden="true"></i>
           </div>
           @error('password')<div class="error-text">{{ $message }}</div>@enderror
         </div>
@@ -194,7 +195,7 @@
         </div>
 
         <button type="submit" class="btn-login">
-          <i class="ti ti-login"></i> Se connecter
+          <i class="ti ti-login" aria-hidden="true"></i> Se connecter
         </button>
 
       </form>

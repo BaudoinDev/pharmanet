@@ -57,16 +57,17 @@
       font-size: .82rem; font-weight: 700;
     }
   </style>
+  @include('components.ui-assets')
 </head>
 <body>
 
 @include('pharmacie._sidebar', ['active' => 'reservations'])
 
-<main class="main-content">
+<main class="main-content" id="main-content" tabindex="-1">
 @include('components.form-errors')
 
   <div class="d-flex align-items-center gap-2 mb-4">
-    <a href="{{ route('pharmacie.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left"></i></a>
+    <a href="{{ route('pharmacie.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left" aria-hidden="true"></i></a>
     <div>
       <h4 class="fw-bold mb-0">{{ $reservation->numero_reservation }}</h4>
       <p class="text-muted small mb-0">{{ $reservation->date_reservation->format('d/m/Y à H:i') }}</p>
@@ -87,7 +88,7 @@
 
       <!-- Médicaments -->
       <div class="info-card">
-        <h6><i class="ti ti-pill"></i> Médicaments réservés</h6>
+        <h6><i class="ti ti-pill" aria-hidden="true"></i> Médicaments réservés</h6>
         @foreach($reservation->details as $detail)
         <div class="detail-row">
           <div>
@@ -115,17 +116,17 @@
       <!-- Ordonnance -->
       @if($reservation->ordonnance)
       <div class="info-card">
-        <h6><i class="ti ti-file-description"></i> Ordonnance</h6>
+        <h6><i class="ti ti-file-description" aria-hidden="true"></i> Ordonnance</h6>
         @php $ord = $reservation->ordonnance; @endphp
         <div class="d-flex align-items-center justify-content-between">
           <div>
             <div style="font-size:.85rem;font-weight:600;">
               @if($ord->statut === 'EN_ATTENTE')
-                <span style="color:#d97706;"><i class="ti ti-clock"></i> En attente de vérification</span>
+                <span style="color:#d97706;"><i class="ti ti-clock" aria-hidden="true"></i> En attente de vérification</span>
               @elseif($ord->statut === 'VALIDEE')
-                <span style="color:#16a34a;"><i class="ti ti-check"></i> Validée</span>
+                <span style="color:#16a34a;"><i class="ti ti-check" aria-hidden="true"></i> Validée</span>
               @else
-                <span style="color:#dc2626;"><i class="ti ti-x"></i> Refusée</span>
+                <span style="color:#dc2626;"><i class="ti ti-x" aria-hidden="true"></i> Refusée</span>
                 @if($ord->motif_refus)
                   <div class="text-muted small">{{ $ord->motif_refus }}</div>
                 @endif
@@ -141,7 +142,7 @@
           <div class="d-flex gap-2">
             <a href="{{ route('documents.ordonnance', $ord) }}" target="_blank"
                class="action-btn blue" style="font-size:.8rem;padding:.4rem .9rem;">
-              <i class="ti ti-eye"></i> Voir
+              <i class="ti ti-eye" aria-hidden="true"></i> Voir
             </a>
           </div>
         </div>
@@ -151,7 +152,7 @@
       <!-- Commentaire client -->
       @if($reservation->commentaire)
       <div class="info-card">
-        <h6><i class="ti ti-message"></i> Commentaire client</h6>
+        <h6><i class="ti ti-message" aria-hidden="true"></i> Commentaire client</h6>
         <p class="mb-0" style="font-size:.875rem;color:#374151;">{{ $reservation->commentaire }}</p>
       </div>
       @endif
@@ -160,36 +161,36 @@
       <!-- Actions selon statut -->
       @if($reservation->statut === 'EN_ATTENTE')
       <div class="info-card">
-        <h6><i class="ti ti-settings"></i> Actions</h6>
+        <h6><i class="ti ti-settings" aria-hidden="true"></i> Actions</h6>
         <p class="text-muted small mb-3">Confirmez la disponibilité des médicaments avant de préparer la commande.</p>
         <form method="POST" action="{{ route('pharmacie.reservations.confirm', $reservation) }}">
           @csrf
           <button type="submit" class="action-btn green">
-            <i class="ti ti-check"></i> Confirmer la réservation
+            <i class="ti ti-check" aria-hidden="true"></i> Confirmer la réservation
           </button>
         </form>
       </div>
 
       @elseif($reservation->statut === 'CONFIRMEE')
       <div class="info-card">
-        <h6><i class="ti ti-settings"></i> Actions</h6>
+        <h6><i class="ti ti-settings" aria-hidden="true"></i> Actions</h6>
         <p class="text-muted small mb-3">Préparez les médicaments, puis marquez la réservation comme prête.</p>
         <form method="POST" action="{{ route('pharmacie.reservations.ready', $reservation) }}">
           @csrf
           <button type="submit" class="action-btn green">
-            <i class="ti ti-package"></i> Médicaments prêts
+            <i class="ti ti-package" aria-hidden="true"></i> Médicaments prêts
           </button>
         </form>
       </div>
 
       @elseif($reservation->statut === 'PRETE')
       <div class="info-card">
-        <h6><i class="ti ti-settings"></i> Finaliser le retrait</h6>
+        <h6><i class="ti ti-settings" aria-hidden="true"></i> Finaliser le retrait</h6>
 
         @if($reservation->estPayee())
           <div class="mb-3">
             <span class="badge-payee">
-              <i class="ti ti-circle-check-filled"></i> Pré-payé via KKiaPay
+              <i class="ti ti-circle-check-filled" aria-hidden="true"></i> Pré-payé via KKiaPay
             </span>
             <div class="text-muted small mt-1">
               Transaction : {{ $reservation->kkiapay_transaction_id }}<br>
@@ -221,7 +222,7 @@
           </div>
           <button type="submit" class="action-btn green"
                   onclick="return confirm('Confirmer le retrait et enregistrer la vente ?')">
-            <i class="ti ti-shopping-bag-check"></i> Valider le retrait
+            <i class="ti ti-shopping-bag-check" aria-hidden="true"></i> Valider le retrait
           </button>
         </form>
       </div>
@@ -233,23 +234,23 @@
 
       <!-- Client -->
       <div class="info-card">
-        <h6><i class="ti ti-user"></i> Client</h6>
+        <h6><i class="ti ti-user" aria-hidden="true"></i> Client</h6>
         <div class="fw-semibold">{{ $reservation->client->prenom }} {{ $reservation->client->nom }}</div>
         <div class="text-muted small">
-          <i class="ti ti-mail"></i> {{ $reservation->client->email ?? $reservation->client->user?->email ?? '—' }}
+          <i class="ti ti-mail" aria-hidden="true"></i> {{ $reservation->client->email ?? $reservation->client->user?->email ?? '—' }}
         </div>
         <div class="text-muted small">
-          <i class="ti ti-phone"></i> {{ $reservation->client->telephone ?? '—' }}
+          <i class="ti ti-phone" aria-hidden="true"></i> {{ $reservation->client->telephone ?? '—' }}
         </div>
       </div>
 
       <!-- Délai -->
       <div class="info-card">
-        <h6><i class="ti ti-clock"></i> Délai de retrait</h6>
+        <h6><i class="ti ti-clock" aria-hidden="true"></i> Délai de retrait</h6>
         <div class="fw-semibold">{{ $reservation->date_limite_retrait->format('d/m/Y à H:i') }}</div>
         <div class="text-muted small">
           @if($reservation->estExpiree())
-            <span style="color:#dc2626;"><i class="ti ti-alert-circle"></i> Délai dépassé</span>
+            <span style="color:#dc2626;"><i class="ti ti-alert-circle" aria-hidden="true"></i> Délai dépassé</span>
           @elseif(in_array($reservation->statut, ['RETIREE','ANNULEE','EXPIREE']))
             —
           @else
@@ -258,7 +259,7 @@
         </div>
         @if($reservation->date_retrait)
           <div class="mt-2 text-muted small">
-            <i class="ti ti-check"></i> Retiré le {{ $reservation->date_retrait->format('d/m/Y à H:i') }}
+            <i class="ti ti-check" aria-hidden="true"></i> Retiré le {{ $reservation->date_retrait->format('d/m/Y à H:i') }}
           </div>
         @endif
       </div>
@@ -266,7 +267,7 @@
       <!-- Vente -->
       @if($reservation->vente)
       <div class="info-card">
-        <h6><i class="ti ti-receipt"></i> Vente enregistrée</h6>
+        <h6><i class="ti ti-receipt" aria-hidden="true"></i> Vente enregistrée</h6>
         <div class="fw-semibold">{{ $reservation->vente->numero_ticket }}</div>
         <div class="text-muted small">
           Mode : {{ $reservation->vente->mode_paiement }}<br>
