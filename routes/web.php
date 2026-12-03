@@ -79,7 +79,7 @@ Route::middleware(['auth', 'pharmacie'])->prefix('pharmacie')->name('pharmacie.'
     Route::get('/en-attente',                [PharmacieController::class, 'enAttente'])->name('en-attente');
     Route::get('/dashboard',                 [PharmacieController::class, 'dashboard'])->name('dashboard');
     Route::get('/commandes',                 [PharmacieController::class, 'commandes'])->name('commandes');
-    Route::get('/ordonnances',               [PharmacieController::class, 'ordonnances'])->name('ordonnances');
+    Route::get('/ordonnances',               [\App\Http\Controllers\PrescriptionController::class, 'pharmacyIndex'])->name('ordonnances');
     Route::get('/medicaments',               [PharmacieController::class, 'medicaments'])->name('medicaments');
     Route::get('/medicaments/modele',        [PharmacieController::class, 'telechargerModele'])->name('medicaments.modele');
     Route::post('/medicaments/importer',     [PharmacieController::class, 'importerCatalogue'])->name('medicaments.importer');
@@ -93,6 +93,8 @@ Route::middleware(['auth', 'pharmacie'])->prefix('pharmacie')->name('pharmacie.'
     Route::get('/parametres',                [PharmacieController::class, 'parametres'])->name('parametres');
     Route::put('/parametres',                [PharmacieController::class, 'updateParametres'])->name('parametres.update');
     Route::delete('/compte',                 [PharmacieController::class, 'supprimerCompte'])->name('compte.supprimer');
+
+    Route::post('/ordonnances/{ordonnance}/decision', [\App\Http\Controllers\PrescriptionController::class, 'review'])->name('ordonnances.review');
 
     // Réservations
     Route::get('/reservations',                            [PharmacieReservationController::class, 'index'])->name('reservations.index');
@@ -131,7 +133,8 @@ Route::middleware(['auth', 'client'])->prefix('client')->name('client.')->group(
     Route::get('/profil',      [ProfileController::class, 'profil'])->name('profil');
     Route::put('/profil',      [ProfileController::class, 'updateProfil'])->name('profil.update');
     Route::get('/commandes',   [ClientController::class, 'commandes'])->name('commandes');
-    Route::get('/ordonnances', [ClientController::class, 'ordonnances'])->name('ordonnances');
+    Route::post('/ordonnances', [\App\Http\Controllers\PrescriptionController::class, 'upload'])->name('ordonnances.upload');
+    Route::get('/ordonnances', [\App\Http\Controllers\PrescriptionController::class, 'clientIndex'])->name('ordonnances');
 
     // Réservations
     Route::get('/reservations',                         [ClientReservationController::class, 'index'])->name('reservations.index');

@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Vente extends Model
 {
     protected $fillable = [
         'pharmacie_id', 'client_id', 'reservation_id',
         'numero_ticket', 'date_vente', 'montant_total',
-        'mode_paiement', 'utilisateur_id',
+        'mode_paiement', 'utilisateur_id', 'enregistre_par_user_id',
     ];
 
     protected $casts = [
@@ -28,8 +29,6 @@ class Vente extends Model
 
     public static function genererNumeroTicket(): string
     {
-        $prefix = 'TK-' . now()->format('Ymd') . '-';
-        $count  = self::whereDate('created_at', today())->count() + 1;
-        return $prefix . str_pad($count, 4, '0', STR_PAD_LEFT);
+        return 'TK-'.now()->format('Ymd').'-'.Str::ulid();
     }
 }

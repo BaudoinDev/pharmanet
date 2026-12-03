@@ -74,6 +74,8 @@
 @include('pharmacie._topbar', ['pageTitle' => 'Médicaments'])
 
 <main class="main-content">
+@include('components.form-errors')
+<p class="small text-muted">Le stock affiché et saisi correspond aux unités disponibles, après déduction des réservations actives. Les prix sont exprimés en FCFA entiers.</p>
 
   {{-- Alertes --}}
   @if(session('med_success'))

@@ -50,8 +50,8 @@ validations nécessaires avant activation sont décrites dans la section phase 2
 
 Les anciennes URL `/client/commandes` et `/pharmacie/commandes` redirigent vers
 les réservations. Les tableaux de bord affichent les statuts actuels, `total`
-et les montants en FCFA. La refonte mobile et l’achèvement du traitement des
-ordonnances restent prévus dans les phases suivantes.
+et les montants en FCFA. La refonte mobile reste prévue dans une phase suivante ; le traitement des
+ordonnances est décrit dans la phase 3.
 
 
 ## Sécurité de la phase 2
@@ -84,3 +84,52 @@ Les catégories historiques sans créateur restent administrées par les admins.
 Les contrôles automatisés ne remplacent pas un paiement de recette sur le
 compte sandbox réel. Un paiement reçu après expiration doit être rapproché
 manuellement ; aucun remboursement automatique n’est déclenché.
+
+
+## Réservations et ordonnances — phase 3
+
+La création réserve immédiatement les unités disponibles dans une transaction,
+avec verrouillage des lignes de stock. Le serveur contrôle chaque médicament,
+sa pharmacie, sa quantité et son prix entier en FCFA ; les lignes absentes,
+dupliquées ou sans stock sont rejetées ensemble. Une ordonnance est obligatoire
+à la réservation si le médicament la nécessite. Le panier reste conservé si la
+création échoue ; sa clé de demande empêche une double réservation lors d’un
+nouvel envoi identique après une interruption réseau.
+
+L’annulation et l’expiration libèrent une seule fois les unités effectivement
+réservées. Les réservations historiques ne sont pas supposées avoir décrémenté
+le stock : leur confirmation, préparation, paiement ou retrait le réserve sous
+verrou, et leur expiration ne crée pas d’unités. La migration ne peut pas
+reconstituer les écarts de stock causés auparavant : rapprocher ces quantités
+avec l’inventaire physique. Le stock modifiable dans le catalogue représente
+les unités **disponibles**, hors réservations actives ; un médicament encore
+réservé ne peut pas être détaché du catalogue.
+
+La pharmacie examine les documents dans « Ordonnances », puis valide avec le
+médecin, la date et la durée de validité vérifiés, ou refuse avec un motif.
+Le client consulte la décision et peut retransmettre un document refusé pour
+une réservation encore en attente ou confirmée. Une ordonnance approuvée,
+non expirée et dont le fichier privé est présent est requise avant la mise à
+disposition, l’ouverture du paiement et le retrait des médicaments concernés.
+La décision et le retrait sont attribués au compte web authentifié, sans
+sélectionner arbitrairement un membre du personnel.
+
+Le retrait exige le code présenté par le client. Une transaction crée une seule
+vente par réservation, même si la demande est répétée ; le stock n’est pas
+déduit une seconde fois. Un paiement déjà acquis impose le mode `KKIAPAY` et
+ne demande pas un nouvel encaissement. Une réservation impayée dépassant sa
+date limite ne peut plus être préparée, payée ou retirée. Une réservation déjà
+payée conserve son stock après cette date et reste retirable avec ses autres
+contrôles ; les paiements acquis arrivés tardivement restent à rapprocher.
+
+Exécuter `php artisan migrate` après sauvegarde de la base. La migration refuse
+les ventes ou ordonnances multiples pour une même réservation : les rapprocher
+avant de poursuivre. Le rollback est refusé si des ventes attribuées uniquement
+au compte web existent, afin de conserver cette attribution. Le mode de paiement
+reste une chaîne compatible avec les valeurs historiques et `KKIAPAY`.
+
+L’expiration est planifiée chaque minute, sans chevauchement. En développement,
+lancer `php artisan schedule:work` ; sur le serveur, configurer une exécution de
+`php artisan schedule:run` chaque minute. Déclarer le planning dans le code ne
+démarre pas ce processus. `php artisan reservations:expire` peut aussi être
+exécuté manuellement ; il ignore les réservations payées.

@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Pharmacie;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
-use App\Models\Vente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ReservationController extends Controller
@@ -62,82 +60,29 @@ class ReservationController extends Controller
         return view('pharmacie.reservations.show', compact('pharmacie', 'reservation'));
     }
 
-    public function confirm(Reservation $reservation)
+    public function confirm(Request $request, Reservation $reservation, \App\Services\Reservations\ReservationWorkflow $workflow)
     {
-        Gate::authorize('update', $reservation);
+        $workflow->transition($reservation, $request->user(), 'CONFIRMEE');
 
-        if ($reservation->confirmer()) {
-            return back()->with('success', "Réservation {$reservation->numero_reservation} confirmée.");
-        }
-
-        return back()->with('error', 'Impossible de confirmer cette réservation.');
+        return back()->with('success', 'Réservation confirmée.');
     }
 
-    public function markReady(Reservation $reservation)
+    public function markReady(Request $request, Reservation $reservation, \App\Services\Reservations\ReservationWorkflow $workflow)
     {
-        Gate::authorize('update', $reservation);
+        $workflow->transition($reservation, $request->user(), 'PRETE');
 
-        if ($reservation->marquerPrete()) {
-            return back()->with('success', "Réservation {$reservation->numero_reservation} marquée comme prête.");
-        }
-
-        return back()->with('error', 'Impossible de marquer cette réservation comme prête.');
+        return back()->with('success', 'Réservation prête pour le retrait.');
     }
 
-    public function complete(Request $request, Reservation $reservation)
+    public function complete(Request $request, Reservation $reservation, \App\Services\Reservations\ReservationWorkflow $workflow)
     {
-        $pharmacie = $this->pharmacie();
         Gate::authorize('update', $reservation);
-
-        $request->validate([
-            'mode_paiement' => 'required|in:ESPECES,CARTE,MOBILE_MONEY',
+        $data = $request->validate([
+            'code_retrait' => ['required', 'string', 'max:20'],
+            'mode_paiement' => ['nullable', 'in:ESPECES,CARTE,MOBILE_MONEY,KKIAPAY'],
         ]);
+        $workflow->complete($reservation, $request->user(), $data['code_retrait'], $data['mode_paiement'] ?? null);
 
-        if ($reservation->statut !== Reservation::STATUT_PRETE) {
-            return back()->with('error', 'La réservation doit être marquée "Prête" avant le retrait.');
-        }
-
-        // Le retrait par un utilisateur_pharmacie est optionnel (auth web actuel)
-        // On utilise ici un utilisateur_pharmacie TITULAIRE de la pharmacie si disponible
-        $staffUser = $pharmacie->utilisateurs()->where('statut', 'ACTIF')->first();
-
-        if (!$staffUser) {
-            return back()->with('error', 'Aucun membre du personnel actif trouvé pour enregistrer la vente.');
-        }
-
-        DB::beginTransaction();
-        try {
-            $reservation->marquerRetiree($staffUser->id);
-
-            Vente::create([
-                'pharmacie_id'   => $pharmacie->id,
-                'client_id'      => $reservation->client_id,
-                'reservation_id' => $reservation->id,
-                'numero_ticket'  => Vente::genererNumeroTicket(),
-                'montant_total'  => $reservation->total,
-                'mode_paiement'  => $request->mode_paiement,
-                'utilisateur_id' => $staffUser->id,
-            ]);
-
-            // Décrementer les stocks
-            foreach ($reservation->details as $detail) {
-                $pharmacie->medicaments()
-                    ->wherePivot('medicament_id', $detail->medicament_id)
-                    ->first()?->pharmacies()
-                    ->updateExistingPivot($pharmacie->id, [
-                        'stock' => DB::raw("GREATEST(0, stock - {$detail->quantite})")
-                    ]);
-            }
-
-            DB::commit();
-
-            return redirect()
-                ->route('pharmacie.reservations.show', $reservation)
-                ->with('success', 'Retrait finalisé. Ticket de vente créé.');
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            return back()->with('error', 'Erreur lors de la finalisation. Réessayez plus tard.');
-        }
+        return back()->with('success', 'Retrait finalisé. Une seule vente a été enregistrée.');
     }
 }

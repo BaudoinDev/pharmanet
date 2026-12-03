@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Expiration automatique des réservations non retirées
-Schedule::command('reservations:expire')->hourly();
+Schedule::command('reservations:expire')->everyMinute()->withoutOverlapping();

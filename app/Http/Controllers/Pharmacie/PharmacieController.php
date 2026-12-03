@@ -178,8 +178,8 @@ class PharmacieController extends Controller
         $request->validate([
             'nom'                      => ['required', 'string', 'max:200'],
             'description'              => ['nullable', 'string'],
-            'prix'                     => ['required', 'numeric', 'min:0'],
-            'stock'                    => ['required', 'integer', 'min:0'],
+            'prix'                     => ['required', 'integer', 'min:0', 'max:99999999'],
+            'stock'                    => ['required', 'integer', 'min:0', 'max:1000000000'],
             'categorie_id'             => ['nullable', 'integer', 'exists:categories,id'],
             'prescription_obligatoire' => ['nullable', 'boolean'],
         ]);
@@ -216,8 +216,8 @@ class PharmacieController extends Controller
         $request->validate([
             'nom'                      => ['required', 'string', 'max:200', Rule::unique('medicaments', 'nom')->ignore($medicament->id)],
             'description'              => ['nullable', 'string'],
-            'prix'                     => ['required', 'numeric', 'min:0'],
-            'stock'                    => ['required', 'integer', 'min:0'],
+            'prix'                     => ['required', 'integer', 'min:0', 'max:99999999'],
+            'stock'                    => ['required', 'integer', 'min:0', 'max:1000000000'],
             'categorie_id'             => ['nullable', 'integer', 'exists:categories,id'],
             'prescription_obligatoire' => ['nullable', 'boolean'],
         ]);
@@ -257,7 +257,12 @@ class PharmacieController extends Controller
         );
 
         // Retirer le stock de cette pharmacie
-        $pharmacie->medicaments()->detach($medicament->id);
+        DB::transaction(function () use ($pharmacie, $medicament) {
+            DB::table('medicament_pharmacie')->where('pharmacie_id', $pharmacie->id)->where('medicament_id', $medicament->id)->lockForUpdate()->first();
+            $held = Reservation::where('pharmacie_id', $pharmacie->id)->whereNotNull('stock_reserved_at')->whereNull('stock_released_at')->whereIn('statut', ['EN_ATTENTE', 'CONFIRMEE', 'PRETE'])->whereHas('details', fn ($q) => $q->where('medicament_id', $medicament->id))->exists();
+            if ($held) throw \Illuminate\Validation\ValidationException::withMessages(['stock' => 'Ce médicament est lié à une réservation active. Clôturez-la avant de le retirer du catalogue.']);
+            $pharmacie->medicaments()->detach($medicament->id);
+        }, 3);
 
         // La fiche globale reste disponible pour préserver les historiques.
 
@@ -293,17 +298,18 @@ class PharmacieController extends Controller
         }
 
         $headers  = array_map('strtolower', array_map('trim', $rows[0]));
+        if (count(array_unique($headers)) !== count($headers) || !in_array('nom', $headers) || !in_array('prix', $headers)) return back()->with('import_error', 'Les colonnes nom et prix sont obligatoires et les en-têtes doivent être uniques.');
         $imported = 0;
         $skipped  = 0;
         $errors   = [];
 
         foreach (array_slice($rows, 1) as $lineNum => $row) {
-            $data = array_combine($headers, array_pad($row, count($headers), ''));
+            $data = array_combine($headers, array_slice(array_pad($row, count($headers), ''), 0, count($headers)));
 
             $nom  = trim($data['nom'] ?? '');
             $prix = trim($data['prix'] ?? '');
 
-            if ($nom === '' || !is_numeric($prix)) {
+            if ($nom === '' || mb_strlen($nom) > 200 || !preg_match('/\A[0-9]{1,8}\z/', $prix) || !preg_match('/\A[0-9]{1,9}\z/', trim($data['stock'] ?? '0'))) {
                 $skipped++;
                 $errors[] = 'Ligne ' . ($lineNum + 2) . ' ignorée (nom ou prix manquant/invalide).';
                 continue;
@@ -314,6 +320,7 @@ class PharmacieController extends Controller
             $catNom      = trim($data['categorie'] ?? $data['categorie_id'] ?? '');
             if ($catNom !== '') {
                 if (is_numeric($catNom)) {
+                    if (!Categorie::whereKey((int) $catNom)->exists()) { $skipped++; $errors[] = 'Catégorie introuvable à la ligne '.($lineNum + 2).'.'; continue; }
                     $categorieId = (int) $catNom;
                 } else {
                     $cat         = Categorie::firstOrCreate(['nom' => $catNom], ['created_by_pharmacie_id' => $pharmacie->id]);

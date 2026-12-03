@@ -89,6 +89,7 @@
 @include('client._sidebar', ['active' => 'reservations'])
 
 <main class="main-content">
+@include('components.form-errors')
 
   <div class="d-flex align-items-center gap-2 mb-4">
     <a href="{{ route('client.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left"></i></a>
@@ -199,6 +200,9 @@
       </div>
       @endif
 
+      @if(in_array($reservation->statut, ['EN_ATTENTE','CONFIRMEE']) && !$reservation->estExpiree())
+      <div class="info-section"><h6>Ordonnance</h6><a href="{{ route('client.ordonnances', ['reservation' => $reservation->id]) }}">Transmettre une ordonnance ou consulter la décision</a></div>
+      @endif
       <!-- Actions -->
       @if($reservation->peutEtreAnnulee())
       <div class="info-section">

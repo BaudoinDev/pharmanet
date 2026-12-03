@@ -35,116 +35,44 @@
 @include('client._sidebar', ['active' => 'ordonnances'])
 
 <main class="main-content">
-
-  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-    <div>
-      <h4 class="fw-bold mb-1">Mes Ordonnances</h4>
-      <p class="text-muted small mb-0">Gérez et soumettez vos ordonnances médicales.</p>
-    </div>
-    <button class="btn-green" data-bs-toggle="modal" data-bs-target="#uploadModal">
-      <i class="ti ti-upload me-1"></i> Soumettre une ordonnance
-    </button>
+  <h4 class="fw-bold mb-1">Mes ordonnances</h4>
+  <p class="text-muted mb-4">Documents liés aux réservations et décisions de la pharmacie.</p>
+  @include('components.form-errors')
+  <div class="d-flex flex-wrap gap-3 mb-4 small" aria-label="Résumé des ordonnances">
+    <span>Total : <strong>{{ $counts->sum() }}</strong></span>
+    <span>En attente : <strong>{{ $counts['EN_ATTENTE'] ?? 0 }}</strong></span>
+    <span>Validées : <strong>{{ $counts['VALIDEE'] ?? 0 }}</strong></span>
+    <span>Refusées : <strong>{{ $counts['REFUSEE'] ?? 0 }}</strong></span>
   </div>
-
-  <!-- Stats ordonnances -->
-  <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#faf5ff;"><i class="ti ti-file-description" style="color:#9333ea;"></i></div>
-        <div><p class="stat-label">Total</p><h3 class="stat-value">0</h3></div>
+  <section class="card-white mb-4" aria-labelledby="upload-title">
+    <h5 id="upload-title">Transmettre ou remplacer une ordonnance</h5>
+    <p class="small text-muted">Choisissez une réservation en cours. Une ordonnance approuvée ne peut plus être remplacée.</p>
+    @if($reservations->isEmpty())
+      <p class="mb-0">Aucune réservation en cours ne permet l’envoi d’un document. <a href="{{ url('/') }}">Rechercher un médicament</a>.</p>
+    @else
+    <form method="POST" action="{{ route('client.ordonnances.upload') }}" enctype="multipart/form-data">
+      @csrf
+      <div class="mb-3"><label for="reservation_id" class="form-label">Réservation</label>
+        <select id="reservation_id" name="reservation_id" class="form-select" required>
+          <option value="">Choisir une réservation</option>
+          @foreach($reservations as $reservation)<option value="{{ $reservation->id }}" @selected(old('reservation_id', request('reservation')) == $reservation->id)>{{ $reservation->numero_reservation }} · {{ $reservation->pharmacie->nom }}</option>@endforeach
+        </select>
+        @error('reservation_id')<p class="text-danger small mt-1">{{ $message }}</p>@enderror
       </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#fff7ed;"><i class="ti ti-clock" style="color:#ea580c;"></i></div>
-        <div><p class="stat-label">En attente</p><h3 class="stat-value">0</h3></div>
+      <div class="mb-3"><label for="prescription-file" class="form-label">Ordonnance (PDF, JPG ou PNG, 5 Mo maximum)</label>
+        <input id="prescription-file" type="file" name="fichier" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required aria-describedby="file-help">
+        <p id="file-help" class="small text-muted mt-1">Le document est accessible uniquement aux personnes autorisées.</p>
+        @error('fichier')<p class="text-danger small mt-1">{{ $message }}</p>@enderror
       </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#f0fdf4;"><i class="ti ti-circle-check" style="color:#16a34a;"></i></div>
-        <div><p class="stat-label">Validées</p><h3 class="stat-value">0</h3></div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:#fef2f2;"><i class="ti ti-x" style="color:#dc2626;"></i></div>
-        <div><p class="stat-label">Refusées</p><h3 class="stat-value">0</h3></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card-white">
-    <h6 class="fw-bold mb-4">Historique des ordonnances</h6>
-
-    <!-- État vide -->
-    <div class="text-center py-5" style="color:#9ca3af;">
-      <i class="ti ti-file-off" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:.75rem;"></i>
-      <p class="fw-medium mb-1" style="color:#6c757d;">Aucune ordonnance soumise</p>
-      <p class="small mb-3">Soumettez votre première ordonnance pour commencer.</p>
-      <button class="btn-green" data-bs-toggle="modal" data-bs-target="#uploadModal">
-        <i class="ti ti-upload me-1"></i> Soumettre une ordonnance
-      </button>
-    </div>
-  </div>
-
+      <button class="btn-green" style="min-height:44px;" type="submit">Transmettre à la pharmacie</button>
+    </form>
+    @endif
+  </section>
+  <section class="card-white" aria-label="Historique des ordonnances">
+    @include('components.prescription-cards', ['pharmacyMode' => false])
+  </section>
 </main>
-
-<!-- Modal upload -->
-<div class="modal fade" id="uploadModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="border-radius:1rem;border:none;">
-      <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-bold">Soumettre une ordonnance</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body pt-2">
-        <form method="POST" action="#" enctype="multipart/form-data">
-          @csrf
-          <div class="mb-3">
-            <label class="form-label">Médecin prescripteur</label>
-            <input type="text" name="medecin" class="form-control" placeholder="Dr. Nom Prénom">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Date de l'ordonnance</label>
-            <input type="date" name="date_ordonnance" class="form-control">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Pharmacie cible</label>
-            <select name="pharmacie_id" class="form-select">
-              <option value="">Sélectionner une pharmacie...</option>
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Fichier (image ou PDF)</label>
-            <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
-              <i class="ti ti-cloud-upload"></i>
-              <p><strong>Cliquer pour choisir</strong> ou glisser-déposer</p>
-              <p class="mt-1" style="font-size:.78rem;">PNG, JPG, PDF — max 5 Mo</p>
-            </div>
-            <input type="file" id="fileInput" name="fichier" accept=".png,.jpg,.jpeg,.pdf" class="d-none">
-            <div id="fileName" class="small text-muted mt-1"></div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Note (optionnel)</label>
-            <textarea name="note" class="form-control" rows="2" placeholder="Informations complémentaires..."></textarea>
-          </div>
-          <button type="submit" class="btn-green w-100">
-            <i class="ti ti-send me-1"></i> Envoyer l'ordonnance
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-  @include('components.toast')
+@include('components.toast')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  document.getElementById('fileInput')?.addEventListener('change', function() {
-    const name = this.files[0]?.name ?? '';
-    document.getElementById('fileName').textContent = name ? '📎 ' + name : '';
-  });
-</script>
 </body>
 </html>

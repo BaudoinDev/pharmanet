@@ -610,7 +610,12 @@
     </div>
     @auth
       @if(Auth::user()->role === 'client')
-        <button class="btn-reserver" onclick="submitReservation()">
+        <label for="checkout-prescription" style="font-size:.85rem;">Ordonnance si nécessaire (PDF, JPG, PNG · 5 Mo max.)</label>
+        <input id="checkout-prescription" type="file" name="ordonnance" form="reservationForm" accept=".pdf,.jpg,.jpeg,.png" class="form-control mb-2">
+        <label for="checkout-comment" style="font-size:.85rem;">Commentaire (facultatif)</label>
+        <textarea id="checkout-comment" name="commentaire" form="reservationForm" maxlength="500" class="form-control mb-2" rows="2"></textarea>
+        <p id="checkout-error" role="alert" tabindex="-1" style="color:#b91c1c;font-size:.85rem;"></p>
+        <button id="reserve-button" class="btn-reserver" onclick="submitReservation()">
           <i class="ti ti-check"></i> Confirmer la réservation
         </button>
       @else
@@ -859,12 +864,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ══ CART ═══════════════════════════════════════════════════════════ */
 const CART_KEY = 'pharmanet_cart';
+for (const id of ['checkout-prescription', 'checkout-comment']) document.getElementById(id)?.addEventListener('change', () => { const cart = getCart(); if (cart) saveCart(cart); });
 
 function getCart() {
   try {
     const cart = JSON.parse(localStorage.getItem(CART_KEY));
     if (!cart || !PNSafe.id(cart.pharmacie_id) || !Array.isArray(cart.items)) return null;
     return {
+      request_token: typeof cart.request_token === 'string' ? cart.request_token : null,
       pharmacie_id: PNSafe.id(cart.pharmacie_id), pharmacie_nom: String(cart.pharmacie_nom ?? '').slice(0, 255),
       items: cart.items.filter(item => item && PNSafe.id(item.id)).map(item => ({
         id: PNSafe.id(item.id), nom: String(item.nom ?? '').slice(0, 255),
@@ -875,6 +882,7 @@ function getCart() {
   } catch { return null; }
 }
 function saveCart(cart) {
+  delete cart.request_token;
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 function clearCart() {
@@ -1002,7 +1010,7 @@ function renderCartUI() {
 }
 
 /* Soumettre la réservation */
-function submitReservation() {
+async function submitReservation() {
   const cart = getCart();
   if (!cart || cart.items.length === 0) return;
 
@@ -1020,8 +1028,29 @@ function submitReservation() {
     <input type="hidden" name="medicaments[${idx}][quantite]" value="${item.quantite}">
   `).join('');
 
-  clearCart();
-  form.submit();
+  const button = document.getElementById('reserve-button');
+  if (button.disabled) return;
+  button.disabled = true;
+  const errorBox = document.getElementById('checkout-error');
+  errorBox.textContent = '';
+  button.textContent = 'Réservation en cours…';
+  cart.request_token ||= crypto.randomUUID();
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  const body = new FormData(form);
+  body.set('request_token', cart.request_token);
+  try {
+    const response = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body });
+    if (response.status >= 500) throw new Error('La réservation est momentanément indisponible. Votre panier est conservé.');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || 'Réservation indisponible. Réessayez.'));
+    clearCart();
+    window.location.assign(data.redirect);
+  } catch (error) {
+    errorBox.textContent = error instanceof TypeError || error instanceof SyntaxError ? 'Connexion interrompue ou session expirée. Votre panier est conservé.' : error.message;
+    errorBox.focus();
+    button.disabled = false;
+    button.textContent = 'Confirmer la réservation';
+  }
 }
 </script>
 </body>

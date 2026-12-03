@@ -3,40 +3,31 @@
 namespace App\Console\Commands;
 
 use App\Models\Reservation;
+use App\Services\Reservations\ReservationWorkflow;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class ExpireReservations extends Command
 {
-    protected $signature   = 'reservations:expire';
-    protected $description = 'Expire les réservations non retirées dans le délai imparti';
+    protected $signature = 'reservations:expire';
+    protected $description = 'Expirer les réservations impayées et libérer uniquement le stock effectivement réservé';
 
-    public function handle(): void
+    public function handle(ReservationWorkflow $workflow): int
     {
-        $reservations = Reservation::expirees()->with(['details', 'pharmacie'])->get();
-
-        foreach ($reservations as $reservation) {
-            DB::beginTransaction();
-            try {
-                $reservation->marquerExpiree();
-
-                // Remettre le stock disponible
-                foreach ($reservation->details as $detail) {
-                    $reservation->pharmacie->medicaments()
-                        ->wherePivot('medicament_id', $detail->medicament_id)
-                        ->first()?->pharmacies()
-                        ->updateExistingPivot($reservation->pharmacie_id, [
-                            'stock' => DB::raw("stock + {$detail->quantite}")
-                        ]);
+        $expired = 0;
+        $failed = 0;
+        Reservation::expirees()->where(fn ($q) => $q->whereNull('paiement_statut')->orWhere('paiement_statut', '<>', 'PAYEE'))->select('id')->chunkById(200, function ($rows) use ($workflow, &$expired, &$failed) {
+            foreach ($rows as $row) {
+                try {
+                    if ($workflow->expire($row->id)) $expired++;
+                } catch (\Throwable $exception) {
+                    $failed++;
+                    report($exception);
+                    $this->error('Échec sur la réservation #'.$row->id.'. Consultez les journaux.');
                 }
-
-                DB::commit();
-            } catch (\Throwable $e) {
-                DB::rollBack();
-                $this->error("Erreur sur réservation #{$reservation->id} : {$e->getMessage()}");
             }
-        }
+        });
+        $this->info($expired.' réservation(s) expirée(s), '.$failed.' erreur(s). Les réservations payées restent à rapprocher manuellement.');
 
-        $this->info("✅ {$reservations->count()} réservation(s) expirée(s).");
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 }

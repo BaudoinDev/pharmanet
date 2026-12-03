@@ -18,6 +18,7 @@ class Ordonnance extends Model
     ];
 
     protected $casts = [
+        'validite_jours' => 'integer',
         'date_prescription' => 'date',
         'date_validation'   => 'datetime',
     ];
@@ -32,31 +33,13 @@ class Ordonnance extends Model
 
     public function estValide(): bool
     {
-        return $this->statut === self::STATUT_VALIDEE;
+        return $this->statut === self::STATUT_VALIDEE && $this->date_prescription !== null && $this->validite_jours > 0;
     }
 
     public function estExpiree(): bool
     {
         if (!$this->date_prescription) return false;
-        return $this->date_prescription->addDays($this->validite_jours)->isPast();
+        return $this->date_prescription->copy()->addDays($this->validite_jours)->endOfDay()->isPast();
     }
 
-    public function valider(int $utilisateurId): bool
-    {
-        return $this->update([
-            'statut'         => self::STATUT_VALIDEE,
-            'validee_par'    => $utilisateurId,
-            'date_validation' => Carbon::now(),
-        ]);
-    }
-
-    public function refuser(string $motif, int $utilisateurId): bool
-    {
-        return $this->update([
-            'statut'         => self::STATUT_REFUSEE,
-            'motif_refus'    => $motif,
-            'validee_par'    => $utilisateurId,
-            'date_validation' => Carbon::now(),
-        ]);
-    }
 }

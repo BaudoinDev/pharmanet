@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -21,6 +22,8 @@ class Reservation extends Model
     const PAIEMENT_PAYEE   = 'PAYEE';
     const PAIEMENT_ECHOUEE = 'ECHOUEE';
 
+    protected $attributes = ['paiement_statut' => self::PAIEMENT_PENDING];
+
     protected $fillable = [
         'client_id', 'pharmacie_id', 'numero_reservation', 'code_retrait',
         'date_reservation', 'date_limite_retrait', 'date_retrait',
@@ -30,6 +33,8 @@ class Reservation extends Model
     ];
 
     protected $casts = [
+        'stock_reserved_at' => 'datetime',
+        'stock_released_at' => 'datetime',
         'date_reservation'    => 'datetime',
         'date_limite_retrait' => 'datetime',
         'date_retrait'        => 'datetime',
@@ -51,15 +56,12 @@ class Reservation extends Model
 
     public static function genererNumero(): string
     {
-        $annee  = date('Y');
-        $compte = self::whereYear('created_at', $annee)->withTrashed()->count() + 1;
-        return 'RES-' . $annee . '-' . str_pad($compte, 5, '0', STR_PAD_LEFT);
+        return 'RES-'.now()->year.'-'.Str::ulid();
     }
 
     public static function genererCodeRetrait(): string
     {
-        $compte = self::withTrashed()->count() + 1;
-        return 'R-' . str_pad($compte, 5, '0', STR_PAD_LEFT);
+        return strtoupper(Str::random(12));
     }
 
     public function estPayee(): bool
@@ -75,40 +77,7 @@ class Reservation extends Model
 
     public function peutEtreAnnulee(): bool
     {
-        return in_array($this->statut, [self::STATUT_EN_ATTENTE, self::STATUT_CONFIRMEE]);
-    }
-
-    public function confirmer(): bool
-    {
-        if ($this->statut !== self::STATUT_EN_ATTENTE) return false;
-        return $this->update(['statut' => self::STATUT_CONFIRMEE]);
-    }
-
-    public function marquerPrete(): bool
-    {
-        if ($this->statut !== self::STATUT_CONFIRMEE) return false;
-        return $this->update(['statut' => self::STATUT_PRETE]);
-    }
-
-    public function marquerRetiree(int $utilisateurId): bool
-    {
-        if ($this->statut !== self::STATUT_PRETE) return false;
-        return $this->update([
-            'statut'      => self::STATUT_RETIREE,
-            'date_retrait' => Carbon::now(),
-            'retiree_par'  => $utilisateurId,
-        ]);
-    }
-
-    public function annuler(string $motif): bool
-    {
-        if (!$this->peutEtreAnnulee()) return false;
-        return $this->update(['statut' => self::STATUT_ANNULEE, 'motif_annulation' => $motif]);
-    }
-
-    public function marquerExpiree(): bool
-    {
-        return $this->update(['statut' => self::STATUT_EXPIREE]);
+        return !$this->estPayee() && in_array($this->statut, [self::STATUT_EN_ATTENTE, self::STATUT_CONFIRMEE]);
     }
 
     public function scopeEnAttente($query)

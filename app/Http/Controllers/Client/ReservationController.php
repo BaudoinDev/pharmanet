@@ -3,14 +3,9 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use App\Models\DetailReservation;
-use App\Models\Medicament;
-use App\Models\Ordonnance;
-use App\Models\Pharmacie;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use App\Services\Payments\ConfirmPayment;
 use Illuminate\Support\Facades\Storage;
@@ -44,83 +39,29 @@ class ReservationController extends Controller
         return view('client.reservations.show', compact('reservation'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, \App\Services\Reservations\ReservationWorkflow $workflow)
     {
-        $request->validate([
-            'pharmacie_id'              => 'required|exists:pharmacies,id',
-            'medicaments'               => 'required|array|min:1',
-            'medicaments.*.id'          => 'required|exists:medicaments,id',
-            'medicaments.*.quantite'    => 'required|integer|min:1|max:10',
-            'ordonnance'                => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
-            'commentaire'               => 'nullable|string|max:500',
+        $data = $request->validate([
+            'request_token' => ['nullable', 'uuid'],
+            'pharmacie_id' => ['required', 'integer', 'exists:pharmacies,id'],
+            'medicaments' => ['required', 'array', 'min:1', 'max:50'],
+            'medicaments.*.id' => ['required', 'integer', 'distinct', 'exists:medicaments,id'],
+            'medicaments.*.quantite' => ['required', 'integer', 'min:1', 'max:10'],
+            'ordonnance' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'commentaire' => ['nullable', 'string', 'max:500'],
         ]);
-
-        $pharmacie = Pharmacie::where('id', $request->pharmacie_id)
-            ->where('statut', 'acceptee')
-            ->firstOrFail();
-
-        $avecOrdonnance = $request->hasFile('ordonnance');
-
-        DB::beginTransaction();
+        $path = null;
         try {
-            $reservation = Reservation::create([
-                'client_id'           => $this->client()->id,
-                'pharmacie_id'        => $pharmacie->id,
-                'numero_reservation'  => Reservation::genererNumero(),
-                'code_retrait'        => Reservation::genererCodeRetrait(),
-                'date_reservation'    => now(),
-                'date_limite_retrait' => now()->addHours($avecOrdonnance ? 48 : 24),
-                'statut'              => Reservation::STATUT_EN_ATTENTE,
-                'mode_retrait'        => 'PHARMACIE',
-                'commentaire'         => $request->commentaire,
-            ]);
-
-            $total = 0;
-
-            foreach ($request->medicaments as $item) {
-                $pivot = $pharmacie->medicaments()
-                    ->wherePivot('medicament_id', $item['id'])
-                    ->first();
-
-                if (!$pivot) continue;
-
-                $sousTotal = $pivot->pivot->prix * $item['quantite'];
-                $total    += $sousTotal;
-
-                DetailReservation::create([
-                    'reservation_id'      => $reservation->id,
-                    'medicament_id'       => $pivot->id,
-                    'nom_medicament'      => $pivot->nom,
-                    'quantite'            => $item['quantite'],
-                    'prix_unitaire'       => $pivot->pivot->prix,
-                    'sous_total'          => $sousTotal,
-                    'necessite_ordonnance' => (bool) $pivot->prescription_obligatoire,
-                ]);
-            }
-
-            $reservation->update(['sous_total' => $total, 'total' => $total]);
-
-            if ($avecOrdonnance) {
-                $path = $request->file('ordonnance')->store('ordonnances', 'private_documents');
-
-                Ordonnance::create([
-                    'reservation_id' => $reservation->id,
-                    'client_id'      => $this->client()->id,
-                    'fichier_path'   => $path,
-                    'statut'         => Ordonnance::STATUT_EN_ATTENTE,
-                ]);
-            }
-
-            DB::commit();
-
-            return redirect()
-                ->route('client.reservations.show', $reservation)
-                ->with('success', "Réservation {$reservation->numero_reservation} créée. Code de retrait : {$reservation->code_retrait}. À retirer avant le {$reservation->date_limite_retrait->format('d/m/Y à H:i')}.");
-
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            return back()->with('error', 'Erreur lors de la création de la réservation.');
+            if ($request->hasFile('ordonnance')) $path = $request->file('ordonnance')->store('ordonnances', 'private_documents');
+            $reservation = $workflow->create($this->client(), $data, $path);
+            if ($path && $reservation->ordonnance?->fichier_path !== $path) Storage::disk('private_documents')->delete($path);
+        } catch (\Throwable $exception) {
+            if ($path) Storage::disk('private_documents')->delete($path);
+            throw $exception;
         }
+        if ($request->expectsJson()) return response()->json(['redirect' => route('client.reservations.show', $reservation)], 201);
+
+        return redirect()->route('client.reservations.show', $reservation)->with('success', 'Réservation créée. Le stock est réservé jusqu’à la date limite de retrait.');
     }
 
     public function preparePayment(Reservation $reservation, ConfirmPayment $payments)
@@ -139,18 +80,12 @@ class ReservationController extends Controller
         return response()->json(['success' => true, 'message' => 'Paiement confirmé.']);
     }
 
-    public function cancel(Request $request, Reservation $reservation)
+    public function cancel(Request $request, Reservation $reservation, \App\Services\Reservations\ReservationWorkflow $workflow)
     {
-        $client = $this->client();
         Gate::authorize('cancel', $reservation);
+        $data = $request->validate(['motif' => ['nullable', 'string', 'max:200']]);
+        $workflow->cancel($reservation, $request->user(), $data['motif'] ?? 'Annulée par le client');
 
-        if (!$reservation->peutEtreAnnulee()) {
-            return back()->with('error', 'Cette réservation ne peut plus être annulée.');
-        }
-
-        $motif = $request->input('motif', 'Annulée par le client');
-        $reservation->annuler($motif);
-
-        return back()->with('success', 'Réservation annulée.');
+        return back()->with('success', 'Réservation annulée, stock libéré.');
     }
 }

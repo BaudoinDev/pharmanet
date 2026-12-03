@@ -27,6 +27,9 @@ class PaymentSecurityTest extends TestCase
     {
         $client = $this->createClientProfile();
         $reservation = $this->createReservation($client, $this->createPharmacy(), 'PRETE');
+        $medicine = \App\Models\Medicament::create(['nom' => 'Payment medicine '.\Illuminate\Support\Str::random(8)]);
+        $reservation->pharmacie->medicaments()->attach($medicine, ['stock' => 5, 'prix' => 1250]);
+        $reservation->details()->create(['medicament_id' => $medicine->id, 'nom_medicament' => $medicine->nom, 'quantite' => 1, 'prix_unitaire' => 1250, 'sous_total' => 1250, 'necessite_ordonnance' => false]);
         $this->actingAs($client->user)->postJson(route('client.reservations.payment.prepare', $reservation))->assertOk()->assertJsonPath('amount', 1250);
 
         return $reservation->fresh();
@@ -89,6 +92,7 @@ class PaymentSecurityTest extends TestCase
     {
         $reservation = $this->readyReservation();
         $other = $this->createReservation($reservation->client, $reservation->pharmacie, 'PRETE');
+        $other->details()->create($reservation->details()->firstOrFail()->only(['medicament_id', 'nom_medicament', 'quantite', 'prix_unitaire', 'sous_total', 'necessite_ordonnance']));
         $this->postJson(route('client.reservations.payment.prepare', $other))->assertOk();
         Http::fake(['*' => Http::response($this->verification($reservation))]);
         $this->postJson(route('client.reservations.payer', $reservation), ['transaction_id' => 'transaction-test'])->assertOk();
@@ -215,4 +219,14 @@ class PaymentSecurityTest extends TestCase
         $this->assertFalse(Schema::hasTable('verified_payments'));
         $this->assertSame(2, Reservation::where('kkiapay_transaction_id', 'duplicate-legacy')->count());
     }
+    public function test_confirmation_cannot_bypass_a_new_prescription_requirement(): void
+    {
+        $reservation = $this->readyReservation();
+        $reservation->details()->firstOrFail()->medicament->update(['prescription_obligatoire' => true]);
+        Http::fake(['*' => Http::response($this->verification($reservation))]);
+        $this->postJson(route('client.reservations.payer', $reservation), ['transaction_id' => 'transaction-test'])->assertUnprocessable()->assertJsonValidationErrors('ordonnance');
+        $this->assertDatabaseCount('verified_payments', 0);
+        $this->assertFalse($reservation->fresh()->estPayee());
+    }
+
 }

@@ -18,6 +18,7 @@ class ConfirmPayment
         return DB::transaction(function () use ($reservation) {
             $locked = Reservation::lockForUpdate()->findOrFail($reservation->id);
             $this->assertPayable($locked);
+            app(\App\Services\Reservations\ReservationWorkflow::class)->preparePayment($locked);
             $amount = $this->gateway->amount($locked->total);
             if (! $locked->paiement_reference) {
                 $locked->forceFill(['paiement_reference' => (string) Str::uuid()])->save();
@@ -46,6 +47,7 @@ class ConfirmPayment
                     return $reservation;
                 }
                 $this->assertPayable($reservation);
+                app(\App\Services\Reservations\ReservationWorkflow::class)->preparePayment($reservation);
                 DB::table('verified_payments')->insert([
                     'reservation_id' => $reservation->id, 'transaction_id' => $verified['transaction_id'],
                     'amount' => $verified['amount'], 'currency' => 'XOF', 'reference' => $verified['reference'],

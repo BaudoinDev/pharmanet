@@ -63,6 +63,7 @@
 @include('pharmacie._sidebar', ['active' => 'reservations'])
 
 <main class="main-content">
+@include('components.form-errors')
 
   <div class="d-flex align-items-center gap-2 mb-4">
     <a href="{{ route('pharmacie.reservations.index') }}" class="btn-action"><i class="ti ti-arrow-left"></i></a>
@@ -155,6 +156,7 @@
       </div>
       @endif
 
+      <p class="small"><a href="{{ route('pharmacie.ordonnances', ['statut' => 'EN_ATTENTE']) }}">Examiner les ordonnances en attente</a></p>
       <!-- Actions selon statut -->
       @if($reservation->statut === 'EN_ATTENTE')
       <div class="info-card">
@@ -202,6 +204,7 @@
         </p>
         <form method="POST" action="{{ route('pharmacie.reservations.complete', $reservation) }}">
           @csrf
+          <div class="mb-3"><label for="pickup-code" class="form-label">Code présenté par le client</label><input id="pickup-code" name="code_retrait" class="form-control" maxlength="20" required autocomplete="off" value="{{ old('code_retrait') }}"></div>
           <div class="mb-3">
             <label class="form-label fw-semibold" style="font-size:.82rem;">Mode de paiement</label>
             <select name="mode_paiement" class="form-select form-select-sm" required style="max-width:220px;">
@@ -209,9 +212,11 @@
               @if($reservation->estPayee())
                 <option value="KKIAPAY" selected>✅ KKiaPay (déjà payé)</option>
               @endif
+              @if(!$reservation->estPayee())
               <option value="ESPECES">💵 Espèces</option>
               <option value="CARTE">💳 Carte bancaire</option>
-              <option value="MOBILE_MONEY">📱 Mobile Money</option>
+              <option value="MOBILE_MONEY">Mobile Money</option>
+              @endif
             </select>
           </div>
           <button type="submit" class="action-btn green"
