@@ -244,3 +244,29 @@ minute et surveiller les journaux. Le dépôt ne crée pas de tâche système.
 Les anciens documents manquants doivent être restaurés depuis une sauvegarde.
 Un rapport valide ne remplace pas une recette de paiement sandbox, une
 vérification de délivrabilité des courriels ni un essai de restauration.
+
+## Sauvegarde et exploitation — phase 6
+
+`php artisan pharmanet:backup` crée un nouveau lot privé avec la base SQLite
+ou MySQL/MariaDB, les documents privés présents et un manifeste SHA-256. Le
+dossier par défaut est `storage/app/backups`, ignoré par Git. Les chemins
+publics, les liens et les destinations imbriquées dans les documents sont
+refusés. En production, la maintenance doit être activée et les autres écritures
+arrêtées. La commande ne modifie pas la base source et ne supprime aucun ancien lot.
+
+```sh
+php artisan pharmanet:backup
+php artisan pharmanet:backup-verify /chemin/absolu/LOT --sha256=EMPREINTE_CONSERVEE
+```
+
+Le contrôle relit les empreintes, refuse les fichiers absents ou supplémentaires
+et examine l’intégrité SQLite. Les essais automatisés restaurent SQLite et un
+dump MySQL dans des bases isolées. Les lots restent des données sensibles en
+clair : prévoir une copie chiffrée hors du serveur, garder `APP_KEY` séparément
+et conserver l’empreinte du manifeste dans un registre distinct.
+
+La [procédure d’exploitation](docs/operations.md) décrit les permissions, les
+clients SQL, la sauvegarde cohérente, l’essai de restauration, le déploiement,
+la surveillance et les précautions de retour arrière. Aucune tâche système,
+purge automatique ou mise en production n’est déclenchée. Les documents déjà
+absents doivent toujours être restaurés depuis une copie antérieure.

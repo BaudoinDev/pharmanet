@@ -69,6 +69,7 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: cp .env.example .env && php artisan key:generate --no-interaction
+      - run: sudo apt-get update && sudo apt-get install --no-install-recommends -y default-mysql-client
       - run: vendor/bin/phpunit --configuration phpunit.mysql.xml --log-junit test-results-mysql.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
