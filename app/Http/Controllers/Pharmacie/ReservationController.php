@@ -38,7 +38,7 @@ class ReservationController extends Controller
             });
         }
 
-        $reservations = $query->latest()->paginate(20)->withQueryString();
+        $reservations = $query->latest()->orderByDesc('id')->paginate(20)->withQueryString();
 
         $counts = [
             'total'      => $pharmacie->reservations()->count(),

@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesReservationFixtures;
@@ -191,34 +190,6 @@ class PaymentSecurityTest extends TestCase
         $this->assertDatabaseHas('verified_payments', ['reservation_id' => $reservation->id, 'sandbox' => false]);
     }
 
-    public function test_legacy_paid_transactions_are_imported_without_reusing_them(): void
-    {
-        $reservation = $this->readyReservation();
-        $reservation->forceFill(['paiement_statut' => 'PAYEE', 'kkiapay_transaction_id' => 'legacy-transaction', 'paiement_date' => now()])->save();
-        $migration = require database_path('migrations/2026_12_03_000002_create_verified_payments_table.php');
-        $migration->down();
-        $migration->up();
-        $this->assertDatabaseHas('verified_payments', ['transaction_id' => 'legacy-transaction', 'reservation_id' => $reservation->id, 'amount' => 1250]);
-    }
-
-    public function test_duplicate_legacy_payments_stop_migration_without_selecting_an_arbitrary_owner(): void
-    {
-        $reservation = $this->readyReservation();
-        $other = $this->createReservation($reservation->client, $reservation->pharmacie, 'PRETE');
-        foreach ([$reservation, $other] as $row) {
-            $row->forceFill(['paiement_statut' => 'PAYEE', 'kkiapay_transaction_id' => 'duplicate-legacy'])->save();
-        }
-        $migration = require database_path('migrations/2026_12_03_000002_create_verified_payments_table.php');
-        $migration->down();
-        try {
-            $migration->up();
-            $this->fail('Duplicate paid transactions must stop the migration.');
-        } catch (\RuntimeException $exception) {
-            $this->assertStringContainsString('Réconcilier', $exception->getMessage());
-        }
-        $this->assertFalse(Schema::hasTable('verified_payments'));
-        $this->assertSame(2, Reservation::where('kkiapay_transaction_id', 'duplicate-legacy')->count());
-    }
     public function test_confirmation_cannot_bypass_a_new_prescription_requirement(): void
     {
         $reservation = $this->readyReservation();

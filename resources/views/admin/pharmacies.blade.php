@@ -161,27 +161,18 @@
 
   <!-- Barre filtre + recherche -->
   <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <div class="filter-tabs">
-      <button class="filter-tab active" onclick="setFilter(this,'toutes')">
-        Toutes <span class="tab-count">{{ $counts['toutes'] }}</span>
-      </button>
-      <button class="filter-tab" onclick="setFilter(this,'en_attente')">
-        En attente <span class="tab-count">{{ $counts['en_attente'] }}</span>
-      </button>
-      <button class="filter-tab" onclick="setFilter(this,'acceptee')">
-        Actives <span class="tab-count">{{ $counts['acceptee'] }}</span>
-      </button>
-      <button class="filter-tab" onclick="setFilter(this,'refusee')">
-        Refusées <span class="tab-count">{{ $counts['refusee'] }}</span>
-      </button>
-      <button class="filter-tab" onclick="setFilter(this,'suspendue')">
-        Suspendues <span class="tab-count">{{ $counts['suspendue'] }}</span>
-      </button>
-    </div>
-    <div class="search-wrapper">
-      <i class="ti ti-search" aria-hidden="true"></i>
-      <input type="text" class="search-input" placeholder="Nom, adresse, responsable…" id="searchInput" oninput="filterTable()">
-    </div>
+    <nav class="filter-tabs" aria-label="Filtrer les pharmacies">
+      @foreach(['' => ['Toutes', 'toutes'], 'en_attente' => ['En attente', 'en_attente'], 'acceptee' => ['Actives', 'acceptee'], 'refusee' => ['Refusées', 'refusee'], 'suspendue' => ['Suspendues', 'suspendue']] as $value => [$label, $countKey])
+      <a class="filter-tab {{ request('statut', '') === $value ? 'active' : '' }}" href="{{ route('admin.pharmacies', array_filter(['statut' => $value, 'search' => request('search')])) }}" @if(request('statut', '') === $value) aria-current="page" @endif>{{ $label }} <span class="tab-count">{{ $counts[$countKey] }}</span></a>
+      @endforeach
+    </nav>
+    <form method="GET" class="search-wrapper d-flex flex-wrap gap-2 align-items-center">
+      <label class="pn-sr-only" for="pharmacy-search">Nom, adresse ou responsable de la pharmacie</label>
+      <input type="search" class="form-control" style="max-width:320px;" id="pharmacy-search" name="search" maxlength="100" value="{{ request('search') }}" placeholder="Nom, adresse, responsable…">
+      @if(request('statut'))<input type="hidden" name="statut" value="{{ request('statut') }}">@endif
+      <button type="submit" class="btn btn-outline-success">Rechercher</button>
+      @if(request('search'))<a href="{{ route('admin.pharmacies', array_filter(['statut' => request('statut')])) }}">Effacer la recherche</a>@endif
+    </form>
   </div>
 
   <!-- Tableau -->
@@ -308,6 +299,7 @@
     </table></div>
   </div>
 
+{{ $pharmacies->links() }}
 </main>
 
 <!-- ═══ MODAL DÉTAILS ════════════════════════════════════════════ -->
@@ -355,29 +347,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 @include('components.safe-dom')
 <script>
-let currentFilter = 'toutes';
-
-function setFilter(btn, filter) {
-  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentFilter = filter;
-  filterTable();
-}
-
-function filterTable() {
-  const search = document.getElementById('searchInput').value.toLowerCase();
-  const rows   = document.querySelectorAll('#tableBody tr[data-statut]');
-  let visible  = 0;
-  rows.forEach(row => {
-    const matchFilter = currentFilter === 'toutes' || row.dataset.statut === currentFilter;
-    const matchSearch = row.textContent.toLowerCase().includes(search);
-    const show = matchFilter && matchSearch;
-    row.style.display = show ? '' : 'none';
-    if (show) visible++;
-  });
-  document.getElementById('emptyRow') && (document.getElementById('emptyRow').style.display = visible === 0 ? '' : 'none');
-}
-
 function openDetails(id) {
   const raw  = document.getElementById('data-' + id);
   if (!raw) return;

@@ -68,16 +68,19 @@ class PharmacieController extends Controller
             return redirect()->route('pharmacie.en-attente');
         }
 
-        $categories = Categorie::withCount('medicaments as total_medicaments')
-            ->get()
-            ->each(function ($cat) use ($pharmacie) {
-                $cat->mes_medicaments = $pharmacie->medicaments()
-                    ->where('categorie_id', $cat->id)->count();
-            })
-            ->sortBy('nom')
-            ->values();
+        $categories = Categorie::withCount([
+            'medicaments as total_medicaments',
+            'medicaments as mes_medicaments' => fn ($q) => $q->whereHas('pharmacies', fn ($q) => $q->where('pharmacies.id', $pharmacie->id)),
+            'medicaments as other_pharmacy_medicaments_count' => fn ($q) => $q->whereHas('pharmacies', fn ($q) => $q->where('pharmacies.id', '<>', $pharmacie->id)),
+        ])->orderBy('nom')->orderBy('id')->paginate(20)->withQueryString();
+        $categories->getCollection()->each(function ($category) use ($pharmacie) {
+            // UI snapshot only; mutations still use the fresh policy check.
+            $category->can_manage = $category->created_by_pharmacie_id === $pharmacie->id && (int) $category->other_pharmacy_medicaments_count === 0;
+        });
+        $used = Categorie::whereHas('medicaments.pharmacies', fn ($q) => $q->where('pharmacies.id', $pharmacie->id))->count();
+        $categoryStats = ['total' => $categories->total(), 'used' => $used, 'unused' => $categories->total() - $used, 'medicines' => $pharmacie->medicaments()->whereNotNull('categorie_id')->count()];
 
-        return view('pharmacie.categories', compact('pharmacie', 'categories'));
+        return view('pharmacie.categories', compact('pharmacie', 'categories', 'categoryStats'));
     }
 
     public function storeCategorie(Request $request)
@@ -156,7 +159,7 @@ class PharmacieController extends Controller
             };
         }
 
-        $medicaments = $query->latest('medicament_pharmacie.created_at')->paginate(20);
+        $medicaments = $query->latest('medicament_pharmacie.created_at')->orderByDesc('medicaments.id')->paginate(20)->withQueryString();
         $categories  = Categorie::orderBy('nom')->get();
 
         $stats = [

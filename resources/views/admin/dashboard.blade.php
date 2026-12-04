@@ -280,7 +280,7 @@
               </div>
             @endforelse
           </div>
-          @if($demandesEnAttente->count() > 0)
+          @if($stats['pharmacies_attente'] > 0)
             <div class="notif-footer">
               <a href="{{ route('admin.demandes.pharmacies') }}">Voir toutes les demandes →</a>
             </div>
@@ -370,13 +370,13 @@
     </div>
 
     <!-- ═══ Demandes en attente ═══════════════════════════════════ -->
-    @if($demandesEnAttente->count() > 0)
+    @if($stats['pharmacies_attente'] > 0)
     <div class="demande-card mb-4">
       <div class="demande-card-header">
         <div class="d-flex align-items-center gap-2">
           <i class="ti ti-clock-hour-4" style="color:#ca8a04;font-size:1.1rem;" aria-hidden="true"></i>
           <h6>Demandes d'inscription en attente</h6>
-          <span class="badge-attente">{{ $demandesEnAttente->count() }} nouvelle{{ $demandesEnAttente->count() > 1 ? 's' : '' }}</span>
+          <span class="badge-attente">{{ $stats['pharmacies_attente'] }} nouvelle{{ $stats['pharmacies_attente'] > 1 ? 's' : '' }}</span>
         </div>
         <a href="{{ route('admin.demandes.pharmacies') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">
           Voir tout →

@@ -187,6 +187,7 @@
     </table></div>
   </div>
 
+{{ $admins->links() }}
 </main>
 
 <!-- ═══ MODAL AJOUTER ADMIN ═══ -->

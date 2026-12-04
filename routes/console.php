@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Expiration automatique des réservations non retirées
 Schedule::command('reservations:expire')->everyMinute()->withoutOverlapping();
+
+Schedule::call(new \App\Services\Operations\SchedulerHeartbeat)->name('pharmanet:scheduler-heartbeat')->everyMinute();

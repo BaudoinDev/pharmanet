@@ -27,7 +27,7 @@ class ReservationController extends Controller
                 $query->where('numero_reservation', 'like', '%'.$search.'%')->orWhere('code_retrait', 'like', '%'.$search.'%')->orWhereHas('pharmacie', fn ($pharmacy) => $pharmacy->where('nom', 'like', '%'.$search.'%'));
             }))
             ->with(['pharmacie', 'details'])
-            ->latest()
+            ->latest()->orderByDesc('id')
             ->paginate(10)->withQueryString();
 
         return view('client.reservations.index', compact('reservations'));

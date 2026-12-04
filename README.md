@@ -165,3 +165,82 @@ la distance ne trie que les résultats affichés, si le visiteur l’a activée.
 Les filtres de réservation portent sur tout l’historique côté serveur. Le statut
 et le texte recherché restent présents en passant à la page suivante ; les
 réservations annulées et expirées sont aussi accessibles par filtre.
+
+
+## Performance et contrôles de livraison — phase 5
+
+Les listes d’administration et de catégories sont paginées à 20 éléments, avec
+un ordre stable, des filtres côté serveur et des totaux portant sur l’ensemble
+des données. Le tableau de bord affiche les huit demandes les plus récentes,
+sans limiter le compteur global. Les compteurs des catégories et les contrôles
+d’affichage sont chargés en lot ; les mutations gardent leurs vérifications
+d’autorisation à jour. Les réservations disposent d’index composés adaptés aux
+listes par client ou pharmacie, avec ou sans filtre de statut.
+
+Les fichiers de verrouillage Composer et npm comprennent les correctifs
+compatibles avec Laravel 12, PHP 8.2 et les plages de versions déclarées.
+Après récupération du code, installer les versions verrouillées :
+
+```sh
+composer install
+npm ci
+npm run build
+php artisan migrate
+```
+
+Sauvegarder la base et les documents avant la migration ; celle de la phase 5
+ajoute uniquement des index. Conserver les clés de paiement et autres secrets
+dans l’environnement du serveur. Le dépôt ne crée pas de compte de production.
+
+### Tests et intégration continue
+
+`phpunit.xml` conserve SQLite en mémoire. La configuration opt-in
+`phpunit.mysql.xml` teste MySQL sur une base dédiée nommée `pharmanet_test` ou
+`pharmanet_test_` suivi de chiffres hexadécimaux. Définir `DB_HOST`, `DB_PORT`,
+`DB_USERNAME`, `DB_PASSWORD` et `DB_DATABASE` pour cette base temporaire, puis :
+
+```sh
+php vendor/phpunit/phpunit/phpunit --configuration phpunit.xml
+php vendor/phpunit/phpunit/phpunit --configuration phpunit.mysql.xml
+composer audit --locked
+npm audit --audit-level=high
+```
+
+La suite efface et reconstruit la base de test. Une protection contrôle la
+connexion réellement chargée avant toute migration de test : environnement
+`testing`, SQLite en mémoire ou MySQL de test explicitement autorisé, sans URL
+de connexion alternative. Une configuration de production mise en cache est
+refusée. Ne jamais utiliser la base de développement ou de production comme
+base de test.
+
+Le workflow `.github/workflows/ci.yml` vérifie PHP 8.2 et 8.3 sur SQLite,
+PHP 8.2 sur MySQL 8, les audits de dépendances et le build sous Node 24. Les
+actions sont verrouillées sur leurs commits publiés. Les rapports JUnit sont
+conservés comme artefacts GitHub Actions. La CI valide le code ; elle ne déploie
+pas l’application et n’utilise aucun secret de production.
+
+### Diagnostic en lecture seule
+
+```sh
+php artisan pharmanet:check
+php artisan pharmanet:check --production --json
+```
+
+Le rapport contrôle la connexion, les migrations en attente, les références de
+documents absents et les fichiers encore publics, la configuration du disque
+privé, les clés applicatives et de paiement, le build et un signal récent du
+planificateur. Le mode production exige notamment HTTPS, les cookies sécurisés,
+le debug désactivé, le paiement hors sandbox et un transport de courrier réel.
+Il retourne un code non nul si un contrôle obligatoire échoue. Aucune valeur
+de clé, aucun identifiant de document et aucun mot de passe n’est affiché ;
+aucun paiement, déplacement de fichier ou migration n’est exécuté.
+
+Le planificateur écrit un signal dans le cache chaque minute. Le diagnostic
+exige un signal de moins de trois minutes et un cache persistant ; ce signal
+atteste d’un passage du planificateur, pas du succès de chaque réservation.
+En production, configurer l’exécution de `php artisan schedule:run` chaque
+minute et surveiller les journaux. Le dépôt ne crée pas de tâche système.
+
+Les anciens documents manquants doivent être restaurés depuis une sauvegarde.
+Un rapport valide ne remplace pas une recette de paiement sandbox, une
+vérification de délivrabilité des courriels ni un essai de restauration.

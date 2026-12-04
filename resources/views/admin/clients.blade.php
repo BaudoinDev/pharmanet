@@ -127,7 +127,7 @@
     </div>
     <form method="GET" action="{{ route('admin.clients') }}" class="search-wrap">
       <i class="ti ti-search" aria-hidden="true"></i>
-      <input type="text" name="search" class="search-input"
+      <input type="search" name="search" maxlength="100" aria-label="Rechercher un client" class="search-input"
              placeholder="Rechercher un client…"
              value="{{ request('search') }}">
     </form>
@@ -136,20 +136,20 @@
   <!-- Stats -->
   <div class="stat-chips">
     <div class="stat-chip">
-      <div class="num">{{ $clients->count() }}</div>
+      <div class="num">{{ $clients->total() }}</div>
       <div class="lbl">{{ request('search') ? 'résultat(s)' : 'client(s) total' }}</div>
     </div>
     @if(!request('search'))
     <div class="stat-chip">
-      <div class="num">{{ $clients->where('sexe', 'homme')->count() }}</div>
+      <div class="num">{{ $summary->hommes }}</div>
       <div class="lbl">Hommes</div>
     </div>
     <div class="stat-chip">
-      <div class="num">{{ $clients->where('sexe', 'femme')->count() }}</div>
+      <div class="num">{{ $summary->femmes }}</div>
       <div class="lbl">Femmes</div>
     </div>
     <div class="stat-chip">
-      <div class="num">{{ $clients->filter(fn($c) => $c->created_at >= now()->subDays(30))->count() }}</div>
+      <div class="num">{{ $summary->recent }}</div>
       <div class="lbl">Nouveaux (30j)</div>
     </div>
     @endif
@@ -240,6 +240,7 @@
     </table></div>
   </div>
 
+{{ $clients->links() }}
 </main>
 
 @include('components.toast')

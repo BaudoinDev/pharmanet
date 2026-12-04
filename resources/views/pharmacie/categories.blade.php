@@ -37,7 +37,7 @@
   <div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-3">
     <div>
       <h4 class="fw-bold mb-1">Catégories de médicaments</h4>
-      <p class="text-muted small mb-0">{{ $categories->count() }} catégorie(s) au total.</p>
+      <p class="text-muted small mb-0">{{ $categoryStats['total'] }} catégorie(s) au total.</p>
     </div>
     <button class="btn-green" data-bs-toggle="modal" data-bs-target="#addCatModal">
       <i class="ti ti-plus" aria-hidden="true"></i> Nouvelle catégorie
@@ -49,25 +49,25 @@
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-tag" style="color:#5ab832;" aria-hidden="true"></i></div>
-        <div><p class="stat-label">Total catégories</p><h3 class="stat-value">{{ $categories->count() }}</h3></div>
+        <div><p class="stat-label">Total catégories</p><h3 class="stat-value">{{ $categoryStats['total'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-icon" style="background:#eff6ff;"><i class="ti ti-pill" style="color:#2563eb;" aria-hidden="true"></i></div>
-        <div><p class="stat-label">Mes médicaments</p><h3 class="stat-value">{{ $categories->sum('mes_medicaments') }}</h3></div>
+        <div><p class="stat-label">Mes médicaments</p><h3 class="stat-value">{{ $categoryStats['medicines'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-icon" style="background:#f0fdf4;"><i class="ti ti-check" style="color:#16a34a;" aria-hidden="true"></i></div>
-        <div><p class="stat-label">Catégories utilisées</p><h3 class="stat-value">{{ $categories->where('mes_medicaments', '>', 0)->count() }}</h3></div>
+        <div><p class="stat-label">Catégories utilisées</p><h3 class="stat-value">{{ $categoryStats['used'] }}</h3></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
       <div class="stat-card">
         <div class="stat-icon" style="background:#fdf4ff;"><i class="ti ti-tag-off" style="color:#9333ea;" aria-hidden="true"></i></div>
-        <div><p class="stat-label">Non utilisées</p><h3 class="stat-value">{{ $categories->where('mes_medicaments', 0)->count() }}</h3></div>
+        <div><p class="stat-label">Non utilisées</p><h3 class="stat-value">{{ $categoryStats['unused'] }}</h3></div>
       </div>
     </div>
   </div>
@@ -96,16 +96,16 @@
           {{ $cat->mes_medicaments }} médicament{{ $cat->mes_medicaments > 1 ? 's' : '' }}
         </span>
         <div class="cat-actions">
-          @can('update', $cat)
+          @if($cat->can_manage)
           <button class="cat-btn edit"
             onclick="openEditCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ json_encode($cat->description ?? '') }})"
             title="Modifier" aria-label="Modifier"><i class="ti ti-edit" aria-hidden="true"></i></button>
-          @endcan
-          @can('delete', $cat)
+          @endif
+          @if($cat->can_manage)
           <button class="cat-btn del"
             onclick="confirmDeleteCat({{ $cat->id }}, {{ json_encode($cat->nom) }}, {{ $cat->total_medicaments }})"
             title="Supprimer" aria-label="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button>
-          @endcan
+          @endif
         </div>
       </div>
       @endforeach
@@ -122,6 +122,7 @@
     @endif
   </div>
 
+{{ $categories->links() }}
 </main>
 
 <!-- ═══ Modal Ajouter catégorie ══════════════════════════════ -->

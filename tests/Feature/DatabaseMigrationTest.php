@@ -8,6 +8,21 @@ use Tests\TestCase;
 
 class DatabaseMigrationTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (DB::getDriverName() === 'mysql') {
+            $this->artisan('db:wipe', ['--force' => true])->assertSuccessful();
+            \Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        \Illuminate\Foundation\Testing\RefreshDatabaseState::$migrated = false;
+        parent::tearDown();
+    }
+
     public function test_a_fresh_database_can_migrate_rollback_and_migrate_again(): void
     {
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();

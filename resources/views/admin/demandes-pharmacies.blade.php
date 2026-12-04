@@ -135,7 +135,7 @@
       <h4 class="fw-bold mb-1">
         Demandes d'inscription
         @if($demandes->count() > 0)
-          <span class="count-badge ms-2"><i class="ti ti-clock" aria-hidden="true"></i> {{ $demandes->count() }} en attente</span>
+          <span class="count-badge ms-2"><i class="ti ti-clock" aria-hidden="true"></i> {{ $demandes->total() }} en attente</span>
         @endif
       </h4>
       <p class="text-muted small mb-0">Pharmacies en attente de validation. Examinez les informations avant d'approuver ou de refuser.</p>
@@ -246,6 +246,7 @@
   </div>
   @endforelse
 
+{{ $demandes->links() }}
 </main>
 
 @include('components.toast')
