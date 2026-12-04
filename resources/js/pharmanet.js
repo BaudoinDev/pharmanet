@@ -113,3 +113,35 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+
+
+// Finite entrance animations; every element remains visible without JavaScript.
+function initVisualMotion() {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const animations = new Set();
+    if (!('IntersectionObserver' in window) || !Element.prototype.animate || preference.matches) return;
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            if (preference.matches) continue;
+            const animation = entry.target.animate([
+                { opacity: 0, transform: 'translateY(16px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+            ], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' });
+            animations.add(animation);
+            animation.finished.then(() => animations.delete(animation)).catch(() => animations.delete(animation));
+        }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-pn-reveal]').forEach(element => observer.observe(element));
+    const heading = document.querySelector('.pn-workspace .main-content > :first-child');
+    if (heading) observer.observe(heading);
+    preference.addEventListener('change', event => {
+        if (!event.matches) return;
+        observer.disconnect();
+        animations.forEach(animation => animation.cancel());
+        animations.clear();
+    });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVisualMotion);
+else initVisualMotion();

@@ -13,16 +13,16 @@
       padding: 2.5rem; text-align: center; cursor: pointer;
       background: #f0fdf4; transition: all .2s;
     }
-    .upload-zone:hover { border-color: #7ed957; background: #e8ffe0; }
-    .upload-zone i { font-size: 2.5rem; color: #7ed957; margin-bottom: .75rem; display: block; }
+    .upload-zone:hover { border-color: var(--pn-accent); background: #e8ffe0; }
+    .upload-zone i { font-size: 2.5rem; color: var(--pn-accent); margin-bottom: .75rem; display: block; }
     .upload-zone p { color: #6c757d; margin: 0; font-size: .875rem; }
-    .upload-zone strong { color: #5ab832; }
+    .upload-zone strong { color: var(--pn-accent-hover); }
 
     .ordo-card {
       border: 1.5px solid #e9ecef; border-radius: .85rem; padding: 1rem 1.25rem;
       display: flex; align-items: center; gap: 1rem; transition: all .15s;
     }
-    .ordo-card:hover { border-color: #7ed957; box-shadow: 0 2px 8px rgba(126,217,87,.15); }
+    .ordo-card:hover { border-color: var(--pn-accent); box-shadow: 0 2px 8px rgba(126,217,87,.15); }
     .ordo-icon {
       width: 44px; height: 44px; border-radius: .65rem;
       background: #faf5ff; display: flex; align-items: center;
@@ -31,7 +31,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('client._sidebar', ['active' => 'ordonnances'])
 

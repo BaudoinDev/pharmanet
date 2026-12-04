@@ -85,7 +85,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('client._sidebar', ['active' => 'reservations'])
 

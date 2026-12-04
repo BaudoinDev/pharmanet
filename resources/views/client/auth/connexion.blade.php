@@ -125,16 +125,15 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-auth">
 
 <div class="login-wrap">
 
   <!-- Panneau gauche -->
   <div class="panel-left">
     <div class="illus-wrap">
-      <img src="{{ asset('logo.png') }}" alt="PharmaNet"
-           style="height:36px;filter:brightness(0) invert(1);mix-blend-mode:normal;">
-      <img src="{{ asset('8274966_3850595.jpg') }}" alt="Pharmacie" class="illus">
+      @include('components.brand')
+      <div class="pn-auth-art">@include('components.pharmacy-illustration')</div>
       <div class="tagline">
         <h2>Votre espace santé connecté</h2>
         <p>Commandez, suivez vos ordonnances et trouvez<br>les pharmacies proches de vous.</p>
@@ -147,7 +146,7 @@
     <div class="form-inner">
 
       <div class="form-logo">
-        <img src="{{ asset('logo.png') }}" alt="PharmaNet" style="height:40px;">
+        @include('components.brand')
       </div>
 
       <div class="text-center mb-1">

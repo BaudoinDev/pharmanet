@@ -118,7 +118,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-auth">
 <div class="wrap">
 
   <!-- ═══ PANNEAU GAUCHE ═══ -->
@@ -126,8 +126,7 @@
 
     <div class="panel-brand">
       <a href="{{ url('/') }}" class="text-decoration-none d-flex align-items-center gap-2">
-        <img src="{{ asset('logo.png') }}" alt="PharmaNet"
-             style="height:36px;filter:brightness(0) invert(1);mix-blend-mode:normal;">
+        @include('components.brand')
       </a>
     </div>
 

@@ -20,7 +20,7 @@
       display: flex; align-items: center; gap: .3rem;
     }
     .filter-tab.active { background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12);border:1px solid #e0e0e0; }
-    .filter-tab:not(.active):hover { color: #5ab832; }
+    .filter-tab:not(.active):hover { color: var(--pn-accent-hover); }
     .tab-count { background:#f1f5f9;border-radius:9999px;padding:.05rem .4rem;font-size:.7rem;font-weight:700; }
 
     .badge-res {
@@ -57,11 +57,11 @@
       padding:.5rem .85rem .5rem 2.1rem;border:1.5px solid #e5e7eb;
       border-radius:.6rem;font-size:.875rem;outline:none;width:240px;
     }
-    .search-input:focus { border-color:#7ed957; }
+    .search-input:focus { border-color:var(--pn-accent); }
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'reservations'])
 

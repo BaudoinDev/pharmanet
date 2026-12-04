@@ -1,0 +1,4 @@
+<footer class="pn-public-footer"><div class="pn-container">
+  <div class="pn-footer-main"><div><a href="{{ route('home') }}" class="pn-brand-link" aria-label="PharmaNet, accueil">@include('components.brand')</a><p>Votre pharmacie, plus proche.<br>Votre santé, plus simple.</p></div><div><h2>À vos côtés</h2><a href="{{ route('medicaments.search') }}">Trouver un médicament</a><a href="{{ route('client.inscription') }}">Créer mon compte</a><a href="{{ route('login') }}">Accéder à mon espace</a></div><div><h2>Vous êtes pharmacien ?</h2><p>Rejoignez le réseau et facilitez<br>l’accès à votre catalogue.</p><a href="{{ route('pharmacie.register') }}" class="pn-footer-cta">Inscrire ma pharmacie <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></div></div>
+  <div class="pn-footer-bottom"><span>© {{ date('Y') }} PharmaNet. Tous droits réservés.</span><span>Recherche en ligne · Retrait en pharmacie</span></div>
+</div></footer>

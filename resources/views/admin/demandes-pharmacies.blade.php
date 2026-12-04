@@ -25,8 +25,8 @@
       color: #6c757d; font-size: 0.875rem; font-weight: 500;
       transition: all 0.15s; margin-bottom: 0.125rem;
     }
-    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: #5ab832; }
-    .sidebar-nav .nav-link.active { background: #f2ffe8; color: #5ab832; font-weight: 600; }
+    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: var(--pn-accent-hover); }
+    .sidebar-nav .nav-link.active { background: #f2ffe8; color: var(--pn-accent-hover); font-weight: 600; }
     .sidebar-nav .nav-link i { font-size: 1.1rem; flex-shrink: 0; }
     .sidebar-footer { padding: 0.75rem; border-top: 1px solid #f0f0f0; }
     .btn-logout {
@@ -122,7 +122,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 <!-- ═══ SIDEBAR ═══ -->
 @include('admin._sidebar')

@@ -36,7 +36,7 @@
       display: flex; align-items: center; gap: .75rem;
       font-size: 1.4rem; font-weight: 800; color: #fff; position: relative; z-index: 1;
     }
-    .panel-brand em { font-style: normal; color: #7ed957; }
+    .panel-brand em { font-style: normal; color: var(--pn-accent); }
 
     .panel-tagline { position: relative; z-index: 1; }
     .panel-tagline h2 { font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: .75rem; line-height: 1.25; }
@@ -50,7 +50,7 @@
     .step-dot {
       width: 28px; height: 28px; border-radius: 50%;
       background: rgba(126,217,87,.25); border: 1.5px solid rgba(126,217,87,.5);
-      color: #7ed957; font-weight: 700; font-size: .78rem;
+      color: var(--pn-accent); font-weight: 700; font-size: .78rem;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .step-item strong { color: #fff; display: block; margin-bottom: .1rem; }
@@ -87,7 +87,7 @@
       transition: border-color .2s, box-shadow .2s;
     }
     .form-control:focus, .form-select:focus {
-      border-color: #7ed957; box-shadow: 0 0 0 3px rgba(126,217,87,.15); outline: none;
+      border-color: var(--pn-accent); box-shadow: 0 0 0 3px rgba(126,217,87,.15); outline: none;
     }
     .form-control.is-invalid { border-color: #f87171; }
     .invalid-feedback { font-size: .775rem; }
@@ -105,7 +105,7 @@
       padding: 1.5rem; text-align: center; cursor: pointer;
       transition: border-color .2s, background .2s; position: relative;
     }
-    .logo-upload-zone:hover { border-color: #7ed957; background: #f0fdf4; }
+    .logo-upload-zone:hover { border-color: var(--pn-accent); background: #f0fdf4; }
     .logo-upload-zone input[type="file"] {
       position: absolute; inset: 0; opacity: 0; cursor: pointer;
     }
@@ -123,7 +123,7 @@
       transition: border-color .2s, background .2s; position: relative;
     }
     .docs-upload-zone:hover, .docs-upload-zone.drag-over {
-      border-color: #7ed957; background: #f0fdf4;
+      border-color: var(--pn-accent); background: #f0fdf4;
     }
     .docs-upload-zone input[type="file"] {
       position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
@@ -136,7 +136,7 @@
       background: #f8fafc; border: 1px solid #e5e7eb;
       border-radius: .5rem; padding: .4rem .75rem; font-size: .8rem; color: #374151;
     }
-    .file-item i { color: #7ed957; font-size: 1rem; flex-shrink: 0; }
+    .file-item i { color: var(--pn-accent); font-size: 1rem; flex-shrink: 0; }
     .file-item .file-size { margin-left: auto; color: #9ca3af; font-size: .72rem; }
     .file-item .remove-file { color: #ef4444; cursor: pointer; font-size: .9rem; flex-shrink: 0; margin-left: .25rem; }
 
@@ -150,16 +150,16 @@
       width: 2.4rem; height: 1.3rem; cursor: pointer;
       background-color: #d1d5db; border: none; border-radius: 2rem;
     }
-    .garde-toggle .form-check-input:checked { background-color: #7ed957; }
+    .garde-toggle .form-check-input:checked { background-color: var(--pn-accent); }
 
     /* Submit */
     .btn-submit {
-      background: #7ed957; color: #fff; border: none;
+      background: var(--pn-accent); color: #fff; border: none;
       border-radius: .65rem; padding: .8rem; font-weight: 700;
       font-size: .95rem; width: 100%; cursor: pointer;
       transition: background .15s; display: flex; align-items: center; justify-content: center; gap: .4rem;
     }
-    .btn-submit:hover { background: #5ab832; }
+    .btn-submit:hover { background: var(--pn-accent-hover); }
 
     /* Alert */
     .alert-error {
@@ -177,25 +177,17 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-auth">
 <div class="wrap">
 
   <!-- ═══ PANNEAU GAUCHE ══════════════════════════════════════════ -->
   <div class="panel-left">
 
-    <a href="{{ url('/') }}" class="panel-brand text-decoration-none">
-      <svg width="36" height="36" viewBox="0 0 402 382" xmlns="http://www.w3.org/2000/svg">
-        <path fill="#7ed957" d="M271.75 127.13L178.68 34.06C160.75 16.13 136.8 6.25 111.25 6.25c-25.55 0-49.5 9.88-67.43 27.81C6.65 71.25 6.65 131.74 43.82 168.92l93.07 93.07Z"/>
-        <path fill="rgba(255,255,255,0.9)" d="M111.25 11.55c-24.13 0-46.75 9.32-63.68 26.26C12.46 72.92 12.46 130.06 47.57 165.18l89.33 89.34L264.27 127.13 174.93 37.8C158.01 20.87 135.39 11.55 111.25 11.55m0-10.59c25.8 0 51.6 9.78 71.17 29.35l96.81 96.82L136.89 269.47 40.07 172.66C.93 133.51.93 69.46 40.07 30.31 59.65 10.74 85.46.96 111.25.96Z"/>
-        <path fill="rgba(255,255,255,0.15)" d="M291.08 376.75c25.42 0 49.26-9.84 67.11-27.68 37.64-37.65 37.64-97.85.65-134.86l-91.89-91.88-134.86 134.86 91.88 91.88c17.85 17.84 41.69 27.68 67.11 27.68Z"/>
-        <path fill="rgba(255,255,255,0.6)" d="M266.95 129.82L139.58 257.19l88.13 88.14c16.86 16.84 39.36 26.12 63.37 26.12s46.52-9.28 63.36-26.12l.64-.64c34.94-34.94 34.94-91.78 0-126.73l-88.13-88.14m0-14.97 95.62 95.62c38.97 38.97 38.97 102.73 0 141.7l-.63.63c-19.49 19.5-45.17 29.24-70.86 29.24s-51.37-9.74-70.85-29.23l-95.62-95.62Z"/>
-      </svg>
-      Pharma<em>Net</em>
-    </a>
+    <a href="{{ url('/') }}" class="panel-brand text-decoration-none">@include('components.brand')</a>
 
     <div class="panel-tagline">
       <h2>Rejoignez le réseau PharmaNet</h2>
-      <p>Inscrivez votre pharmacie et donnez à vos clients la possibilité de commander leurs médicaments en ligne, 24h/24.</p>
+      <p>Inscrivez votre pharmacie et permettez à vos clients de consulter vos disponibilités et de réserver leur retrait en pharmacie.</p>
     </div>
 
     <div class="panel-steps">
@@ -210,7 +202,7 @@
         <div class="step-dot">2</div>
         <div>
           <strong>Vérification par l'équipe</strong>
-          Nos équipes examinent votre numéro d'agrément sous 48h.
+          Nos équipes examinent les informations et justificatifs transmis.
         </div>
       </div>
       <div class="step-item">
@@ -386,11 +378,11 @@
 
       <p class="text-center mb-1" style="font-size:.875rem;color:#6b7280;">
         Déjà un compte ?
-        <a href="{{ route('login') }}" style="color:#5ab832;font-weight:600;text-decoration:none;">Se connecter</a>
+        <a href="{{ route('login') }}" style="color:var(--pn-accent-hover);font-weight:600;text-decoration:none;">Se connecter</a>
       </p>
       <p class="text-center mb-0" style="font-size:.875rem;color:#6b7280;">
         Vous êtes un patient ?
-        <a href="{{ route('register') }}" style="color:#5ab832;font-weight:600;text-decoration:none;">Créer un compte client</a>
+        <a href="{{ route('register') }}" style="color:var(--pn-accent-hover);font-weight:600;text-decoration:none;">Créer un compte client</a>
       </p>
 
     </div>
@@ -423,7 +415,7 @@ function previewLogo(input) {
 
 // Logo drag & drop highlight
 const zone = document.getElementById('logoZone');
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = '#7ed957'; zone.style.background = '#f0fdf4'; });
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--pn-accent)'; zone.style.background = '#f0fdf4'; });
 zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; zone.style.background = ''; });
 zone.addEventListener('drop', e => { zone.style.borderColor = ''; zone.style.background = ''; });
 

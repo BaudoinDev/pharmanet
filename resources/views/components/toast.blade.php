@@ -118,7 +118,9 @@ const PNToast = (() => {
   function close(el) {
     if (!el) return;
     el.classList.add('hide');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
     el.addEventListener('transitionend', () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 400);
   }
 
   return { show, close };

@@ -30,19 +30,12 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-status-page">
 
 <div class="card-status">
 
   <!-- Logo -->
-  <a href="{{ url('/') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-4">
-    <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
-      <rect width="40" height="40" rx="10" fill="#7ed957"/>
-      <rect x="10" y="18" width="20" height="4" rx="2" fill="white"/>
-      <rect x="18" y="10" width="4" height="20" rx="2" fill="white"/>
-    </svg>
-    <span style="font-size:1.1rem;font-weight:800;color:#111;">Pharma<span style="color:#7ed957;">Net</span></span>
-  </a>
+  <a href="{{ url('/') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-4">@include('components.brand')</a>
 
   @if($pharmacie && $pharmacie->statut === 'refusee')
     <div class="status-icon refusee"><i class="ti ti-x" aria-hidden="true"></i></div>
@@ -51,7 +44,7 @@
   @else
     <div class="status-icon attente"><i class="ti ti-clock-hour-4" aria-hidden="true"></i></div>
     <h4 class="fw-bold mb-1">Dossier en cours de vérification</h4>
-    <p class="text-muted" style="font-size:.9rem;">Votre demande a bien été reçue. Notre équipe examine votre dossier et vous contactera sous <strong>48h ouvrables</strong>.</p>
+    <p class="text-muted" style="font-size:.9rem;">Votre demande a bien été reçue. Notre équipe examine votre dossier avant de vous donner accès aux outils de la plateforme.</p>
   @endif
 
   @if($pharmacie)

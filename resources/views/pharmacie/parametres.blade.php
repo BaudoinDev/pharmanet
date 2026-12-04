@@ -8,10 +8,10 @@
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
   @include('pharmacie._styles')
   <style>
-    .avatar-lg { width:72px;height:72px;border-radius:.85rem;background:linear-gradient(135deg,#7ed957,#5ab832);color:#fff;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+    .avatar-lg { width:72px;height:72px;border-radius:.85rem;background:linear-gradient(135deg,var(--pn-accent),var(--pn-accent-hover));color:#fff;font-size:1.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
     .avatar-lg img { width:100%;height:100%;object-fit:cover;border-radius:.85rem; }
     .upload-zone { border:2px dashed #d1d5db;border-radius:.75rem;padding:1rem;text-align:center;cursor:pointer;position:relative;transition:all .2s; }
-    .upload-zone:hover { border-color:#7ed957;background:#f0fdf4; }
+    .upload-zone:hover { border-color:var(--pn-accent);background:#f0fdf4; }
     .upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%; }
     .garde-toggle { display:flex;align-items:center;justify-content:space-between;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:.75rem;padding:.85rem 1rem; }
     .input-icon-wrap { position:relative; }
@@ -22,7 +22,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'parametres'])
 @include('pharmacie._topbar', ['pageTitle' => 'Paramètres'])

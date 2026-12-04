@@ -12,15 +12,8 @@ use App\Http\Controllers\Pharmacie\ReservationController as PharmacieReservation
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    $stats = [
-        'pharmacies' => \App\Models\Pharmacie::where('statut', 'acceptee')->count(),
-        'medicaments' => \App\Models\Medicament::count(),
-        'garde' => \App\Models\Pharmacie::where('statut', 'acceptee')->where('garde', true)->count(),
-    ];
-    $categories = \App\Models\Categorie::orderBy('nom')->take(8)->get();
-    return view('welcome', compact('stats', 'categories'));
-});
+Route::get('/', [\App\Http\Controllers\PublicPageController::class, 'home'])->name('home');
+Route::get('/medicaments', [\App\Http\Controllers\PublicPageController::class, 'search'])->name('medicaments.search');
 
 Route::get('/recherche', \App\Http\Controllers\SearchController::class)->middleware('throttle:120,1')->name('recherche');
 

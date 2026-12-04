@@ -54,8 +54,8 @@
       color:#374151; font-size:.82rem; font-weight:600;
       text-decoration:none; transition:all .15s; cursor:pointer;
     }
-    .page-btn:hover:not(.disabled):not(.active) { border-color:#7ed957; color:#5ab832; background:#f2ffe8; }
-    .page-btn.active { background:#5ab832; border-color:#5ab832; color:#fff; }
+    .page-btn:hover:not(.disabled):not(.active) { border-color:var(--pn-accent); color:var(--pn-accent-hover); background:#f2ffe8; }
+    .page-btn.active { background:var(--pn-accent-hover); border-color:var(--pn-accent-hover); color:#fff; }
     .page-btn.disabled { opacity:.4; cursor:default; pointer-events:none; }
 
     /* ── Barre de recherche ────────────────────────────────── */
@@ -63,13 +63,13 @@
     .filter-input-wrap { position:relative; flex:1; min-width:180px; }
     .filter-input-wrap i { position:absolute; left:.7rem; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:1rem; pointer-events:none; }
     .filter-input-wrap input { width:100%; border:1.5px solid #e9ecef; border-radius:.55rem; padding:.45rem .75rem .45rem 2.1rem; font-size:.875rem; outline:none; transition:border-color .15s; background:#fafafa; }
-    .filter-input-wrap input:focus { border-color:#7ed957; background:#fff; }
+    .filter-input-wrap input:focus { border-color:var(--pn-accent); background:#fff; }
     .filter-select { border:1.5px solid #e9ecef; border-radius:.55rem; padding:.45rem .75rem; font-size:.875rem; outline:none; background:#fafafa; color:#374151; transition:border-color .15s; cursor:pointer; }
-    .filter-select:focus { border-color:#7ed957; background:#fff; }
+    .filter-select:focus { border-color:var(--pn-accent); background:#fff; }
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'medicaments'])
 @include('pharmacie._topbar', ['pageTitle' => 'Médicaments'])
@@ -123,7 +123,7 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-pill" style="color:#5ab832;" aria-hidden="true"></i></div>
+        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-pill" style="color:var(--pn-accent-hover);" aria-hidden="true"></i></div>
         <div><p class="stat-label">Total</p><h3 class="stat-value">{{ $medicaments->total() }}</h3></div>
       </div>
     </div>
@@ -200,7 +200,7 @@
                   @if($med->image)
                     <img src="{{ Storage::url($med->image) }}" alt="{{ $med->nom }}">
                   @else
-                    <i class="ti ti-pill" style="color:#7ed957;font-size:1rem;" aria-hidden="true"></i>
+                    <i class="ti ti-pill" style="color:var(--pn-accent);font-size:1rem;" aria-hidden="true"></i>
                   @endif
                 </div>
                 <div style="min-width:0;">
@@ -222,7 +222,7 @@
                 <span style="color:#d1d5db;">—</span>
               @endif
             </td>
-            <td class="fw-semibold" style="color:#5ab832;white-space:nowrap;">
+            <td class="fw-semibold" style="color:var(--pn-accent-hover);white-space:nowrap;">
               {{ number_format($med->pivot->prix, 0, ',', ' ') }} <span style="font-size:.75rem;font-weight:400;color:#9ca3af;">FCFA</span>
             </td>
             <td>
@@ -273,7 +273,7 @@
       <p class="small mb-3">
         @if(request('search') || request('categorie') || request('stock_filter'))
           Aucun résultat pour ces filtres.
-          <a href="{{ route('pharmacie.medicaments') }}" style="color:#5ab832;">Réinitialiser</a>
+          <a href="{{ route('pharmacie.medicaments') }}" style="color:var(--pn-accent-hover);">Réinitialiser</a>
         @else
           Ajoutez des médicaments manuellement ou importez votre catalogue.
         @endif
@@ -481,14 +481,14 @@
 function updateFileName(input) {
   if (input.files && input.files[0]) {
     document.getElementById('uploadIcon').className = 'ti ti-file-check';
-    document.getElementById('uploadIcon').style.color = '#7ed957';
+    document.getElementById('uploadIcon').style.color = 'var(--pn-accent)';
     document.getElementById('uploadText').innerHTML =
       '<strong>' + PNSafe.text(input.files[0].name) + '</strong><br>' +
       '<span style="font-size:.72rem;color:#9ca3af;">' + (input.files[0].size / 1024).toFixed(1) + ' Ko</span>';
   }
 }
 const dz = document.getElementById('dropZone');
-dz.addEventListener('dragover',  e => { e.preventDefault(); dz.style.borderColor='#7ed957'; dz.style.background='#f0fdf4'; });
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.style.borderColor='var(--pn-accent)'; dz.style.background='#f0fdf4'; });
 dz.addEventListener('dragleave', () => { dz.style.borderColor=''; dz.style.background=''; });
 dz.addEventListener('drop',      () => { dz.style.borderColor=''; dz.style.background=''; });
 

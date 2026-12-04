@@ -9,7 +9,7 @@
   @include($space.'._styles')
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 @include($space.'._sidebar', ['active' => 'notifications'])
 <main class="main-content" id="main-content" tabindex="-1">
   <header class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">

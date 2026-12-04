@@ -15,12 +15,12 @@
     .cat-btn { width:32px; height:32px; border-radius:.45rem; border:1px solid #e5e7eb; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.9rem; transition:all .15s; }
     .cat-btn.edit:hover { background:#eff4ff; border-color:#bfdbfe; color:#2563eb; }
     .cat-btn.del:hover  { background:#fef2f2; border-color:#fecaca; color:#dc2626; }
-    .count-badge { display:inline-flex; align-items:center; gap:.3rem; background:#f2ffe8; color:#5ab832; border:1px solid #bbf7d0; border-radius:2rem; padding:.15rem .65rem; font-size:.75rem; font-weight:700; white-space:nowrap; }
+    .count-badge { display:inline-flex; align-items:center; gap:.3rem; background:#f2ffe8; color:var(--pn-accent-hover); border:1px solid #bbf7d0; border-radius:2rem; padding:.15rem .65rem; font-size:.75rem; font-weight:700; white-space:nowrap; }
     .count-badge.zero { background:#f9fafb; color:#9ca3af; border-color:#e5e7eb; }
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'categories'])
 @include('pharmacie._topbar', ['pageTitle' => 'Catégories'])
@@ -48,7 +48,7 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-tag" style="color:#5ab832;" aria-hidden="true"></i></div>
+        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-tag" style="color:var(--pn-accent-hover);" aria-hidden="true"></i></div>
         <div><p class="stat-label">Total catégories</p><h3 class="stat-value">{{ $categoryStats['total'] }}</h3></div>
       </div>
     </div>
@@ -83,7 +83,7 @@
       @foreach($categories as $cat)
       <div class="cat-row">
         <div class="cat-icon">
-          <i class="ti ti-tag" style="color:#5ab832;font-size:1.1rem;" aria-hidden="true"></i>
+          <i class="ti ti-tag" style="color:var(--pn-accent-hover);font-size:1.1rem;" aria-hidden="true"></i>
         </div>
         <div style="min-width:0;flex:1;">
           <div class="fw-semibold" style="font-size:.9rem;">{{ $cat->nom }}</div>

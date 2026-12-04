@@ -9,7 +9,7 @@
   @include('pharmacie._styles')
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'ordonnances'])
 @include('pharmacie._topbar', ['pageTitle' => 'Ordonnances'])

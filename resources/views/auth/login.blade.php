@@ -185,7 +185,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-auth">
 
 <div class="login-wrap">
 
@@ -195,12 +195,11 @@
 
       <!-- Logo -->
       <div class="brand">
-        <img src="{{ asset('logo.png') }}" alt="PharmaNet"
-             style="height:38px;mix-blend-mode:multiply;filter:brightness(0) invert(1);">
+        @include('components.brand')
       </div>
 
       <!-- Image pharmacie -->
-      <img src="{{ asset('8274966_3850595.jpg') }}" alt="Comptoir de pharmacie" class="illus">
+      <div class="pn-auth-art">@include('components.pharmacy-illustration')</div>
 
       <!-- Tagline -->
       <div class="tagline">
@@ -217,7 +216,7 @@
 
       <!-- Logo top -->
       <div class="form-logo">
-        <img src="{{ asset('logo.png') }}" alt="PharmaNet" style="height:40px;">
+        @include('components.brand')
       </div>
 
       <h3>Connexion</h3>

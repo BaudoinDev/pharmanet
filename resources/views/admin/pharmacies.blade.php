@@ -26,8 +26,8 @@
       color: #6c757d; font-size: 0.875rem; font-weight: 500;
       transition: all 0.15s; margin-bottom: 0.125rem;
     }
-    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: #5ab832; }
-    .sidebar-nav .nav-link.active { background: #f2ffe8; color: #5ab832; font-weight: 600; }
+    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: var(--pn-accent-hover); }
+    .sidebar-nav .nav-link.active { background: #f2ffe8; color: var(--pn-accent-hover); font-weight: 600; }
     .sidebar-nav .nav-link i { font-size: 1.1rem; flex-shrink: 0; }
     .sidebar-footer { padding: 0.75rem; border-top: 1px solid #f0f0f0; }
     .btn-logout {
@@ -55,7 +55,7 @@
       display: flex; align-items: center; gap: .35rem;
     }
     .filter-tab.active { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.12); border: 1px solid #e0e0e0; }
-    .filter-tab:not(.active):hover { color: #5ab832; }
+    .filter-tab:not(.active):hover { color: var(--pn-accent-hover); }
     .tab-count { background: #f1f5f9; border-radius: 9999px; padding: .05rem .45rem; font-size: .72rem; font-weight: 700; }
     .filter-tab.active .tab-count { background: #e9ecef; }
 
@@ -66,7 +66,7 @@
       font-size: 0.875rem; background: #fff; color: #374151;
       outline: none; width: 260px;
     }
-    .search-input:focus { border-color: #7ed957; box-shadow: 0 0 0 3px rgba(126,217,87,.15); }
+    .search-input:focus { border-color: var(--pn-accent); box-shadow: 0 0 0 3px rgba(126,217,87,.15); }
     .search-wrapper { position: relative; }
     .search-wrapper > i { position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 1rem; }
 
@@ -117,7 +117,7 @@
       transition: all 0.15s; text-decoration: none;
       display: inline-flex; align-items: center; gap: 0.25rem;
     }
-    .btn-action:hover { border-color: #7ed957; color: #5ab832; }
+    .btn-action:hover { border-color: var(--pn-accent); color: var(--pn-accent-hover); }
     .btn-action-success { border-color: #bbf7d0; color: #16a34a; }
     .btn-action-success:hover { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
     .btn-action-danger  { border-color: #fecaca; color: #dc2626; }
@@ -146,7 +146,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 <!-- ═══ SIDEBAR ══════════════════════════════════════════════════ -->
 @include('admin._sidebar')

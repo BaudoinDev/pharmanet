@@ -1,5 +1,5 @@
 <style>
-  :root { --sidebar-width: 240px; --green: #7ed957; --green-dark: #5ab832; }
+  :root { --sidebar-width: 240px; --green: var(--pn-accent); --green-dark: var(--pn-accent-hover); }
   body { background: #f5f6fa; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
 
   .sidebar {

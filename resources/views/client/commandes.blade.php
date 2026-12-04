@@ -9,7 +9,7 @@
   @include('client._styles')
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('client._sidebar', ['active' => 'commandes'])
 
@@ -104,7 +104,7 @@
     background: #fff; color: #374151; text-decoration: none; font-size: .85rem;
     display: inline-flex; align-items: center; transition: all .15s;
   }
-  .btn-action:hover { border-color: #7ed957; color: #5ab832; }
+  .btn-action:hover { border-color: var(--pn-accent); color: var(--pn-accent-hover); }
 </style>
 </body>
 </html>

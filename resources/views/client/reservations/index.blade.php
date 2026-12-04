@@ -36,11 +36,11 @@
       border: none; background: none; cursor: pointer; transition: all .15s;
     }
     .filter-tab.active { background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12);border:1px solid #e0e0e0; }
-    .filter-tab:not(.active):hover { color: #5ab832; }
+    .filter-tab:not(.active):hover { color: var(--pn-accent-hover); }
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('client._sidebar', ['active' => 'reservations'])
 

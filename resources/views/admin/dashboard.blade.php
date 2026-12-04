@@ -27,8 +27,8 @@
       color: #6c757d; font-size: 0.875rem; font-weight: 500;
       transition: all 0.15s; margin-bottom: 0.125rem;
     }
-    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: #5ab832; }
-    .sidebar-nav .nav-link.active { background: #f2ffe8; color: #5ab832; }
+    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: var(--pn-accent-hover); }
+    .sidebar-nav .nav-link.active { background: #f2ffe8; color: var(--pn-accent-hover); }
     .sidebar-nav .nav-link i { font-size: 1.1rem; flex-shrink: 0; }
 
     .sidebar-footer { padding: 0.75rem; border-top: 1px solid #f0f0f0; }
@@ -63,7 +63,7 @@
       color: #6b7280; font-size: 1.15rem; cursor: pointer;
       transition: background .15s;
     }
-    .notif-btn:hover { background: #f2ffe8; color: #5ab832; }
+    .notif-btn:hover { background: #f2ffe8; color: var(--pn-accent-hover); }
     .notif-badge {
       position: absolute; top: 4px; right: 4px;
       background: #dc2626; color: #fff; border-radius: 999px;
@@ -113,7 +113,7 @@
       padding: .65rem 1.1rem; text-align: center;
       border-top: 1px solid #f3f4f6;
     }
-    .notif-footer a { font-size: .8rem; color: #5ab832; text-decoration: none; font-weight: 600; }
+    .notif-footer a { font-size: .8rem; color: var(--pn-accent-hover); text-decoration: none; font-weight: 600; }
 
     /* ── Main ────────────────────────────────── */
     .main-content {
@@ -125,7 +125,7 @@
 
     /* ── Stat cards ──────────────────────────── */
     .card-blue {
-      background: linear-gradient(135deg, #7ed957 0%, #5ab832 100%);
+      background: linear-gradient(135deg, var(--pn-accent) 0%, var(--pn-accent-hover) 100%);
       border-radius: 1rem; color: #fff; padding: 1.5rem; border: none;
     }
     .card-white {
@@ -135,12 +135,12 @@
     .icon-box-blue {
       width: 48px; height: 48px; background: #f2ffe8;
       border-radius: 0.75rem; display: flex; align-items: center;
-      justify-content: center; color: #5ab832; font-size: 1.35rem; flex-shrink: 0;
+      justify-content: center; color: var(--pn-accent-hover); font-size: 1.35rem; flex-shrink: 0;
     }
     .icon-box-green {
       width: 48px; height: 48px; background: #f2ffe8;
       border-radius: 0.75rem; display: flex; align-items: center;
-      justify-content: center; color: #5ab832; font-size: 1.35rem; flex-shrink: 0;
+      justify-content: center; color: var(--pn-accent-hover); font-size: 1.35rem; flex-shrink: 0;
     }
     .icon-box-sm {
       width: 36px; height: 36px; background: rgba(255,255,255,0.2);
@@ -156,8 +156,8 @@
       border-radius: 0.75rem; color: #374151; font-size: 0.875rem;
       font-weight: 500; text-decoration: none; transition: all 0.15s;
     }
-    .action-link:hover { border-color: #7ed957; color: #5ab832; background: #f2ffe8; }
-    .action-link i { color: #7ed957; font-size: 1.05rem; }
+    .action-link:hover { border-color: var(--pn-accent); color: var(--pn-accent-hover); background: #f2ffe8; }
+    .action-link i { color: var(--pn-accent); font-size: 1.05rem; }
 
     /* ── Demandes table ──────────────────────── */
     .demande-card {
@@ -202,12 +202,12 @@
     }
 
     .btn-approuver {
-      background: #7ed957; color: #fff; border: none;
+      background: var(--pn-accent); color: #fff; border: none;
       border-radius: .45rem; padding: .35rem .8rem;
       font-size: .78rem; font-weight: 600; cursor: pointer;
       transition: background .15s; display: inline-flex; align-items: center; gap: .25rem;
     }
-    .btn-approuver:hover { background: #5ab832; }
+    .btn-approuver:hover { background: var(--pn-accent-hover); }
     .btn-refuser {
       background: none; border: 1.5px solid #fca5a5; color: #dc2626;
       border-radius: .45rem; padding: .35rem .8rem;
@@ -225,7 +225,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
   <!-- ═══ SIDEBAR ══════════════════════════════════════════════════ -->
   @include('admin._sidebar')
@@ -264,7 +264,7 @@
                 </div>
                 <div class="notif-body">
                   <strong>Nouvelle demande de pharmacie</strong>
-                  <span style="color:#7ed957;">{{ $demande->nom }}</span> souhaite rejoindre le réseau PharmaNet.
+                  <span style="color:var(--pn-accent);">{{ $demande->nom }}</span> souhaite rejoindre le réseau PharmaNet.
                   <div class="notif-time">
                     <i class="ti ti-clock me-1" aria-hidden="true"></i>{{ $demande->created_at->diffForHumans() }}
                     @if($demande->numero_agrement)
@@ -290,7 +290,7 @@
 
       <!-- Avatar admin -->
       <div class="d-flex align-items-center gap-2">
-        <div style="width:36px;height:36px;border-radius:50%;background:#7ed957;color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--pn-accent);color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;">
           {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
         </div>
         <div class="d-none d-md-block" style="font-size:.825rem;">
@@ -378,7 +378,7 @@
           <h6>Demandes d'inscription en attente</h6>
           <span class="badge-attente">{{ $stats['pharmacies_attente'] }} nouvelle{{ $stats['pharmacies_attente'] > 1 ? 's' : '' }}</span>
         </div>
-        <a href="{{ route('admin.demandes.pharmacies') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">
+        <a href="{{ route('admin.demandes.pharmacies') }}" style="font-size:.8rem;color:var(--pn-accent-hover);text-decoration:none;font-weight:600;">
           Voir tout →
         </a>
       </div>

@@ -306,3 +306,25 @@ médicaux, chemins de documents ni codes de retrait. Cette phase fournit des
 notifications **dans l’application**, visibles au prochain chargement : aucun
 courriel, SMS ou service de diffusion externe n’est activé. Aucun worker ni
 planificateur supplémentaire n’est requis pour les notifications.
+
+## Identité visuelle et parcours public
+
+L’accueil et la page `/medicaments` partagent une charte pharmacie vert profond,
+menthe et ivoire, une illustration SVG locale et les mêmes composants de
+recherche et de panier. L’API JSON `/recherche` conserve son contrat. La page
+de recherche accepte `q` dans l’URL, affiche les disponibilités et permet de
+filtrer les résultats reçus par stock et garde, ou de les trier par prix et,
+après localisation volontaire, par distance. La limite serveur de 40 résultats
+reste signalée pour inviter à préciser le nom.
+
+Les espaces client, pharmacie et administration, ainsi que les formulaires de
+compte, utilisent la même palette, les mêmes composants de marque et des
+styles communs pour les cartes, tableaux, champs et actions. Les règles
+responsive et les protections clavier existantes restent dans
+`pharmanet-base.css`, puis le thème est chargé depuis `pharmanet-theme.css`.
+
+Les animations d’entrée se jouent une seule fois au défilement. Les interactions
+de menu, panier et FAQ disposent de transitions ; le chargement d’une recherche
+affiche des cartes temporaires. `prefers-reduced-motion` supprime ces mouvements,
+y compris lors d’un changement de préférence pendant la visite. Les contenus
+restent visibles sans l’animation et aucun service d’animation externe n’est requis.

@@ -123,7 +123,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-auth">
 
 <div class="register-wrap">
 
@@ -132,189 +132,13 @@
 
     <!-- Logo -->
     <div class="panel-brand">
-      <img src="{{ asset('logo.png') }}" alt="PharmaNet"
-           style="height:36px;mix-blend-mode:multiply;filter:brightness(0) invert(1);">
+      @include('components.brand')
     </div>
 
     <!-- Illustration -->
     <div class="panel-illustration">
-      <img src="{{ asset('8274966_3850595.jpg') }}" alt="Comptoir de pharmacie"
-           style="width:92%;border-radius:1.25rem;box-shadow:0 12px 40px rgba(0,0,0,0.35);display:block;">
-      <svg viewBox="-5 -18 410 376" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+      <div class="pn-auth-art">@include('components.pharmacy-illustration')</div>
 
-        <!-- ── Fond plancher ── -->
-        <rect x="0" y="275" width="400" height="65" rx="0" fill="rgba(187,247,208,0.08)"/>
-        <ellipse cx="200" cy="278" rx="200" ry="12" fill="rgba(0,0,0,0.12)"/>
-
-        <!-- ══ ÉTAGÈRES ══ -->
-        <!-- Meuble étagère -->
-        <rect x="100" y="10" width="285" height="195" rx="10" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-        <!-- Dos de l'étagère -->
-        <rect x="103" y="13" width="279" height="189" rx="8" fill="rgba(220,252,231,0.07)"/>
-
-        <!-- Tablettes -->
-        <rect x="100" y="78"  width="285" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
-        <rect x="100" y="140" width="285" height="4" rx="2" fill="rgba(255,255,255,0.25)"/>
-
-        <!-- ── TABLETTE HAUTE ── -->
-        <!-- Flacon bleu -->
-        <rect x="114" y="22" width="16" height="52" rx="4" fill="#64B5F6"/>
-        <rect x="114" y="17" width="16" height="7"  rx="3" fill="#90CAF9"/>
-        <rect x="117" y="35" width="10" height="8" rx="1" fill="white" opacity=".7"/>
-        <!-- Boîte rouge -->
-        <rect x="136" y="28" width="28" height="46" rx="3" fill="#EF5350"/>
-        <rect x="139" y="33" width="22" height="12" rx="1" fill="white" opacity=".85"/>
-        <line x1="136" y1="55" x2="164" y2="55" stroke="white" stroke-width="1" opacity=".4"/>
-        <!-- Flacon vert -->
-        <rect x="170" y="22" width="18" height="52" rx="5" fill="#4DB6AC"/>
-        <rect x="170" y="16" width="18" height="8"  rx="3" fill="#80CBC4"/>
-        <!-- Boîte jaune -->
-        <rect x="194" y="26" width="30" height="48" rx="3" fill="#FFB74D"/>
-        <rect x="197" y="31" width="24" height="13" rx="1" fill="white" opacity=".85"/>
-        <rect x="205" y="48" width="4" height="14" rx="2" fill="#E65100" opacity=".6"/>
-        <rect x="199" y="53" width="16" height="4" rx="2" fill="#E65100" opacity=".6"/>
-        <!-- Boîte violette -->
-        <rect x="230" y="24" width="28" height="50" rx="3" fill="#AB47BC"/>
-        <rect x="233" y="29" width="22" height="12" rx="1" fill="white" opacity=".8"/>
-        <!-- Flacon bleu clair -->
-        <rect x="264" y="20" width="16" height="54" rx="4" fill="#42A5F5"/>
-        <rect x="264" y="14" width="16" height="8"  rx="3" fill="#90CAF9"/>
-        <!-- Boîte orange -->
-        <rect x="286" y="28" width="26" height="46" rx="3" fill="#FF7043"/>
-        <rect x="289" y="33" width="20" height="12" rx="1" fill="white" opacity=".8"/>
-        <!-- Boîte verte -->
-        <rect x="318" y="22" width="28" height="52" rx="3" fill="#66BB6A"/>
-        <rect x="321" y="27" width="22" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="329" y="44" width="4" height="14" rx="2" fill="#2E7D32" opacity=".6"/>
-        <rect x="323" y="49" width="16" height="4" rx="2" fill="#2E7D32" opacity=".6"/>
-        <!-- Boîte bleu fin -->
-        <rect x="352" y="30" width="22" height="44" rx="3" fill="#5C9EE0"/>
-
-        <!-- ── TABLETTE MILIEU ── -->
-        <rect x="108" y="86"  width="32" height="50" rx="3" fill="#E53935"/>
-        <rect x="111" y="91"  width="26" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="146" y="89"  width="18" height="47" rx="4" fill="#26C6DA"/>
-        <rect x="146" y="84"  width="18" height="7"  rx="3" fill="#80DEEA"/>
-        <rect x="170" y="88"  width="30" height="48" rx="3" fill="#FFF176" stroke="#F9A825" stroke-width="1"/>
-        <rect x="173" y="93"  width="24" height="12" rx="1" fill="#F9A825" opacity=".6"/>
-        <rect x="206" y="86"  width="24" height="50" rx="3" fill="#81D4FA"/>
-        <rect x="209" y="91"  width="18" height="12" rx="1" fill="white" opacity=".8"/>
-        <rect x="236" y="88"  width="32" height="48" rx="3" fill="#A5D6A7"/>
-        <rect x="239" y="93"  width="26" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="248" y="108" width="4"  height="14" rx="2" fill="#2E7D32" opacity=".6"/>
-        <rect x="242" y="113" width="16" height="4"  rx="2" fill="#2E7D32" opacity=".6"/>
-        <rect x="274" y="88"  width="22" height="48" rx="3" fill="#FFCC80"/>
-        <rect x="277" y="93"  width="16" height="12" rx="1" fill="white" opacity=".7"/>
-        <rect x="302" y="86"  width="28" height="50" rx="3" fill="#CE93D8"/>
-        <rect x="305" y="91"  width="22" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="336" y="88"  width="20" height="48" rx="3" fill="#80DEEA"/>
-        <rect x="358" y="86"  width="20" height="50" rx="3" fill="#EF9A9A"/>
-
-        <!-- ── TABLETTE BAS ── -->
-        <rect x="108" y="148" width="34" height="46" rx="3" fill="#4FC3F7"/>
-        <rect x="111" y="153" width="28" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="148" y="150" width="20" height="44" rx="4" fill="#A5D6A7"/>
-        <rect x="148" y="145" width="20" height="7"  rx="3" fill="#C8E6C9"/>
-        <rect x="174" y="148" width="30" height="46" rx="3" fill="#FFB74D"/>
-        <rect x="177" y="153" width="24" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="210" y="146" width="26" height="48" rx="3" fill="#FF7043"/>
-        <rect x="213" y="151" width="20" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="242" y="148" width="32" height="46" rx="3" fill="#80CBC4"/>
-        <rect x="245" y="153" width="26" height="13" rx="1" fill="white" opacity=".8"/>
-        <rect x="280" y="150" width="24" height="44" rx="3" fill="#B39DDB"/>
-        <rect x="283" y="155" width="18" height="12" rx="1" fill="white" opacity=".8"/>
-        <rect x="310" y="148" width="28" height="46" rx="3" fill="#F48FB1"/>
-        <rect x="350" y="148" width="24" height="46" rx="3" fill="#64B5F6"/>
-
-        <!-- ══ COMPTOIR ══ -->
-        <!-- Vitre/panneau de protection -->
-        <rect x="86"  y="208" width="248" height="10" rx="3" fill="rgba(178,235,242,0.3)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-        <!-- Surface dessus -->
-        <rect x="78"  y="215" width="265" height="18" rx="4" fill="#00897B"/>
-        <!-- Corps du comptoir -->
-        <rect x="90"  y="230" width="248" height="72" rx="6" fill="#00796B"/>
-        <!-- Bord inférieur -->
-        <rect x="90"  y="295" width="248" height="8"  rx="3" fill="#004D40"/>
-        <!-- Symbole croix -->
-        <rect x="196" y="249" width="10" height="34" rx="3" fill="rgba(255,255,255,0.25)"/>
-        <rect x="180" y="260" width="42" height="10" rx="3" fill="rgba(255,255,255,0.25)"/>
-
-        <!-- ══ PHARMACIENNE ══ -->
-        <!-- Cheveux -->
-        <ellipse cx="252" cy="155" rx="20" ry="22" fill="#6D4C41"/>
-        <!-- Visage -->
-        <circle  cx="252" cy="163" r="17" fill="#FFCCBC"/>
-        <!-- Dessus cheveux -->
-        <ellipse cx="252" cy="142" rx="16" ry="11" fill="#6D4C41"/>
-        <!-- Oreilles -->
-        <circle cx="235" cy="163" r="5" fill="#FFCCBC"/>
-        <circle cx="269" cy="163" r="5" fill="#FFCCBC"/>
-        <!-- Yeux -->
-        <circle cx="246" cy="160" r="2.5" fill="#37474F"/>
-        <circle cx="258" cy="160" r="2.5" fill="#37474F"/>
-        <!-- Reflets yeux -->
-        <circle cx="247" cy="159" r="1" fill="white"/>
-        <circle cx="259" cy="159" r="1" fill="white"/>
-        <!-- Sourcils -->
-        <path d="M243 155 Q246 153 249 155" fill="none" stroke="#5D4037" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M255 155 Q258 153 261 155" fill="none" stroke="#5D4037" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Sourire -->
-        <path d="M245 168 Q252 175 259 168" fill="none" stroke="#BF7860" stroke-width="2" stroke-linecap="round"/>
-        <!-- Blouse blanche -->
-        <rect x="230" y="178" width="44" height="40" rx="5" fill="white"/>
-        <!-- Col blouse -->
-        <path d="M238 178 L252 192 L266 178" fill="none" stroke="#e0e0e0" stroke-width="2"/>
-        <!-- Insigne coloré -->
-        <rect x="234" y="188" width="10" height="14" rx="2" fill="#00897B"/>
-
-        <!-- ══ CLIENT ══ -->
-        <!-- Cheveux -->
-        <ellipse cx="44" cy="145" rx="19" ry="21" fill="#5D4037"/>
-        <!-- Visage -->
-        <circle  cx="44" cy="153" r="16" fill="#FFCCBC"/>
-        <!-- Dessus cheveux -->
-        <ellipse cx="44" cy="133" rx="15" ry="10" fill="#5D4037"/>
-        <!-- Oreilles -->
-        <circle cx="28" cy="153" r="5" fill="#FFCCBC"/>
-        <circle cx="60" cy="153" r="5" fill="#FFCCBC"/>
-        <!-- Yeux -->
-        <circle cx="38" cy="150" r="2.5" fill="#37474F"/>
-        <circle cx="50" cy="150" r="2.5" fill="#37474F"/>
-        <circle cx="39" cy="149" r="1" fill="white"/>
-        <circle cx="51" cy="149" r="1" fill="white"/>
-        <!-- Sourcils -->
-        <path d="M35 145 Q38 143 41 145" fill="none" stroke="#5D4037" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M47 145 Q50 143 53 145" fill="none" stroke="#5D4037" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Corps pull rouge -->
-        <rect x="24" y="167" width="40" height="55" rx="5" fill="#E53935"/>
-        <!-- Bras tendu vers le comptoir -->
-        <rect x="62" y="188" width="30" height="12" rx="6" fill="#E53935"/>
-        <!-- Main -->
-        <circle cx="96" cy="194" r="8"  fill="#FFCCBC"/>
-        <!-- Doigts -->
-        <rect x="97" y="185" width="5" height="10" rx="2.5" fill="#FFCCBC"/>
-        <rect x="103" y="187" width="5" height="9"  rx="2.5" fill="#FFCCBC"/>
-        <!-- Pantalon gris -->
-        <rect x="24" y="218" width="17" height="60" rx="4" fill="#546E7A"/>
-        <rect x="47" y="218" width="17" height="60" rx="4" fill="#546E7A"/>
-        <!-- Chaussures -->
-        <rect x="20" y="272" width="22" height="10" rx="4" fill="#1A237E"/>
-        <rect x="43" y="272" width="22" height="10" rx="4" fill="#1A237E"/>
-
-        <!-- ══ PLANTE DÉCORATIVE ══ -->
-        <!-- Pot -->
-        <rect x="350" y="268" width="40" height="30" rx="4" fill="#FFC107"/>
-        <rect x="347" y="262" width="46" height="10" rx="3" fill="#FFB300"/>
-        <!-- Tige -->
-        <line x1="370" y1="262" x2="370" y2="215" stroke="#388E3C" stroke-width="3.5"/>
-        <!-- Feuilles -->
-        <ellipse cx="353" cy="233" rx="22" ry="10" fill="#43A047" transform="rotate(-35 353 233)"/>
-        <ellipse cx="387" cy="226" rx="20" ry="10" fill="#2E7D32" transform="rotate(25 387 226)"/>
-        <ellipse cx="355" cy="215" rx="18" ry="9"  fill="#66BB6A" transform="rotate(-20 355 215)"/>
-        <ellipse cx="385" cy="210" rx="16" ry="8"  fill="#388E3C" transform="rotate(30 385 210)"/>
-        <ellipse cx="365" cy="205" rx="12" ry="7"  fill="#81C784" transform="rotate(-5 365 205)"/>
-
-      </svg>
     </div>
 
     <!-- Tagline -->

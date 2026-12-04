@@ -25,8 +25,8 @@
       color: #6c757d; font-size: 0.875rem; font-weight: 500;
       transition: all 0.15s; margin-bottom: 0.125rem;
     }
-    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: #5ab832; }
-    .sidebar-nav .nav-link.active { background: #f2ffe8; color: #5ab832; font-weight: 600; }
+    .sidebar-nav .nav-link:hover  { background: #f2ffe8; color: var(--pn-accent-hover); }
+    .sidebar-nav .nav-link.active { background: #f2ffe8; color: var(--pn-accent-hover); font-weight: 600; }
     .sidebar-nav .nav-link i { font-size: 1.1rem; flex-shrink: 0; }
     .sidebar-footer { padding: 0.75rem; border-top: 1px solid #f0f0f0; }
     .btn-logout {
@@ -58,7 +58,7 @@
     /* ── Admin avatar ── */
     .admin-avatar {
       width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, #7ed957, #5ab832);
+      background: linear-gradient(135deg, var(--pn-accent), var(--pn-accent-hover));
       color: #fff; font-weight: 700; font-size: .875rem;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
@@ -71,13 +71,13 @@
 
     /* ── Btn add ── */
     .btn-add-admin {
-      background: #7ed957; color: #fff; border: none;
+      background: var(--pn-accent); color: #fff; border: none;
       border-radius: .65rem; padding: .6rem 1.2rem;
       font-size: .875rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: .4rem;
       transition: background .15s;
     }
-    .btn-add-admin:hover { background: #5ab832; }
+    .btn-add-admin:hover { background: var(--pn-accent-hover); }
 
     /* ── Delete btn ── */
     .btn-del {
@@ -95,22 +95,22 @@
       font-size: .875rem; padding: .6rem .85rem;
       transition: border-color .2s, box-shadow .2s;
     }
-    .form-control:focus { border-color: #7ed957; box-shadow: 0 0 0 3px rgba(126,217,87,.15); outline: none; }
+    .form-control:focus { border-color: var(--pn-accent); box-shadow: 0 0 0 3px rgba(126,217,87,.15); outline: none; }
     .form-control.is-invalid { border-color: #f87171; }
     .btn-submit-modal {
-      background: #7ed957; color: #fff; border: none;
+      background: var(--pn-accent); color: #fff; border: none;
       border-radius: .6rem; padding: .7rem 1.5rem;
       font-weight: 700; font-size: .9rem; cursor: pointer;
       transition: background .15s; width: 100%;
     }
-    .btn-submit-modal:hover { background: #5ab832; }
+    .btn-submit-modal:hover { background: var(--pn-accent-hover); }
 
     .empty-state { padding: 3.5rem 1rem; text-align: center; color: #9ca3af; }
     .empty-state i { font-size: 2.25rem; margin-bottom: .65rem; display: block; color: #d1d5db; }
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 <!-- ═══ SIDEBAR ═══ -->
 @include('admin._sidebar')

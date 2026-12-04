@@ -24,7 +24,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('pharmacie._sidebar', ['active' => 'dashboard'])
 @include('pharmacie._topbar', ['pageTitle' => 'Tableau de bord'])
@@ -46,7 +46,7 @@
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="stat-card">
-        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-shopping-bag" style="color:#5ab832;" aria-hidden="true"></i></div>
+        <div class="stat-icon" style="background:#f2ffe8;"><i class="ti ti-shopping-bag" style="color:var(--pn-accent-hover);" aria-hidden="true"></i></div>
         <div><p class="stat-label">Réservations totales</p><h3 class="stat-value">{{ $stats['commandes_total'] }}</h3></div>
       </div>
     </div>
@@ -77,7 +77,7 @@
       <div class="card-white">
         <div class="d-flex align-items-center justify-content-between mb-3">
           <h6 class="fw-bold mb-0">Réservations récentes</h6>
-          <a href="{{ route('pharmacie.reservations.index') }}" style="font-size:.8rem;color:#5ab832;text-decoration:none;font-weight:600;">Voir tout →</a>
+          <a href="{{ route('pharmacie.reservations.index') }}" style="font-size:.8rem;color:var(--pn-accent-hover);text-decoration:none;font-weight:600;">Voir tout →</a>
         </div>
         <div class="pn-table-scroll" role="region" aria-label="Tableau défilant horizontalement" tabindex="0"><table class="table-clean">
           <thead>
@@ -172,11 +172,11 @@
 function dashUpdateFile(input) {
   if (!input.files || !input.files[0]) return;
   document.getElementById('dashUploadIcon').className = 'ti ti-file-check';
-  document.getElementById('dashUploadIcon').style.color = '#7ed957';
+  document.getElementById('dashUploadIcon').style.color = 'var(--pn-accent)';
   document.getElementById('dashUploadText').innerHTML = '<strong>' + PNSafe.text(input.files[0].name) + '</strong><br><span style="font-size:.72rem;color:#9ca3af;">' + (input.files[0].size/1024).toFixed(1) + ' Ko</span>';
 }
 const ddz = document.getElementById('dashDropZone');
-ddz.addEventListener('dragover', e => { e.preventDefault(); ddz.style.borderColor='#7ed957'; ddz.style.background='#f0fdf4'; });
+ddz.addEventListener('dragover', e => { e.preventDefault(); ddz.style.borderColor='var(--pn-accent)'; ddz.style.background='#f0fdf4'; });
 ddz.addEventListener('dragleave', () => { ddz.style.borderColor=''; ddz.style.background=''; });
 ddz.addEventListener('drop', () => { ddz.style.borderColor=''; ddz.style.background=''; });
 </script>

@@ -10,7 +10,7 @@
   <style>
     .avatar-lg {
       width: 80px; height: 80px; border-radius: 50%;
-      background: linear-gradient(135deg, #7ed957, #5ab832);
+      background: linear-gradient(135deg, var(--pn-accent), var(--pn-accent-hover));
       color: #fff; font-size: 2rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
@@ -33,7 +33,7 @@
   </style>
   @include('components.ui-assets')
 </head>
-<body>
+<body class="pn-workspace">
 
 @include('client._sidebar', ['active' => 'profil'])
 
