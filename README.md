@@ -270,3 +270,39 @@ clients SQL, la sauvegarde cohérente, l’essai de restauration, le déploiemen
 la surveillance et les précautions de retour arrière. Aucune tâche système,
 purge automatique ou mise en production n’est déclenchée. Les documents déjà
 absents doivent toujours être restaurés depuis une copie antérieure.
+
+## Notifications et historique — phase 7
+
+Après sauvegarde, exécuter `php artisan migrate` pour ajouter les deux tables
+du suivi. Les réservations existantes restent intactes ; aucun ancien événement
+ni aucune date de changement ne sont inventés.
+
+Les espaces client et pharmacie disposent d’une rubrique **Notifications**, avec
+compteur de non-lues, filtres Toutes / Non lues et pagination à 20 éléments.
+Ouvrir une notification marque uniquement celle-ci comme lue puis dirige vers
+la réservation autorisée. « Tout marquer comme lu » ne concerne que le compte
+connecté. Les opérations de lecture explicites utilisent POST et la protection
+CSRF ; consulter la liste ne marque rien automatiquement.
+
+L’historique de chaque réservation affiche les créations, confirmations,
+préparations, annulations, expirations, retraits, décisions et retransmissions
+d’ordonnances, ainsi que les paiements confirmés. Il est paginé, du changement
+le plus récent au plus ancien, et indique le fuseau horaire de l’application.
+Il se déplie en bas de la fiche pour garder les actions et le code de retrait
+facilement accessibles.
+L’événement et les notifications sont écrits dans la même transaction que le
+changement métier : une erreur annule aussi le suivi, et les reprises reconnues
+par le workflow ne créent pas de doublons.
+
+Le destinataire est l’autre participant actif et autorisé ; l’auteur de
+l’action n’est pas notifié de sa propre intervention. Les événements système
+ou de paiement peuvent notifier les deux participants. Les comptes suspendus,
+les réservations supprimées et les pharmacies qui ont changé de propriétaire
+ne permettent pas de contourner les autorisations via les notifications.
+
+Le journal conserve le type de changement, le statut, la date et l’attribution
+au compte ou au système, sans recopier médicaments, commentaires, motifs
+médicaux, chemins de documents ni codes de retrait. Cette phase fournit des
+notifications **dans l’application**, visibles au prochain chargement : aucun
+courriel, SMS ou service de diffusion externe n’est activé. Aucun worker ni
+planificateur supplémentaire n’est requis pour les notifications.

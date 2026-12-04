@@ -57,6 +57,7 @@ class ConfirmPayment
                     'paiement_statut' => Reservation::PAIEMENT_PAYEE,
                     'kkiapay_transaction_id' => $verified['transaction_id'], 'paiement_date' => now(),
                 ])->save();
+                app(\App\Services\Reservations\ReservationJournal::class)->record($reservation, 'payment_confirmed', source: 'payment');
 
                 return $reservation;
             }, 3);

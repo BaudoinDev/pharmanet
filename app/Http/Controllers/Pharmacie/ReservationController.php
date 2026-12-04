@@ -60,7 +60,9 @@ class ReservationController extends Controller
 
         $reservation->load(['client', 'details.medicament', 'ordonnance', 'vente']);
 
-        return view('pharmacie.reservations.show', compact('pharmacie', 'reservation'));
+        $events = $reservation->events()->orderByDesc('id')->paginate(20, ['*'], 'history_page')->withQueryString();
+
+        return view('pharmacie.reservations.show', compact('pharmacie', 'reservation', 'events'));
     }
 
     public function confirm(Request $request, Reservation $reservation, \App\Services\Reservations\ReservationWorkflow $workflow)

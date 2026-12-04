@@ -49,7 +49,7 @@ class PrescriptionController extends Controller
         $path = $request->file('fichier')->store('ordonnances', 'private_documents');
         $oldPath = null;
         try {
-            DB::transaction(function () use ($reservation, $path, &$oldPath) {
+            DB::transaction(function () use ($reservation, $path, &$oldPath, $request) {
                 $locked = Reservation::lockForUpdate()->findOrFail($reservation->id);
                 if (! $locked->peutEtreAnnulee() || ! $locked->date_limite_retrait->isFuture()) {
                     throw ValidationException::withMessages(['reservation_id' => 'Cette réservation n’accepte plus de document.']);
@@ -61,6 +61,7 @@ class PrescriptionController extends Controller
                 $oldPath = $existing?->fichier_path;
                 $document = $existing ?? new Ordonnance(['reservation_id' => $locked->id, 'client_id' => $locked->client_id]);
                 $document->forceFill(['fichier_path' => $path, 'statut' => 'EN_ATTENTE', 'motif_refus' => null, 'nom_medecin' => null, 'date_prescription' => null, 'validee_par' => null, 'revue_par_user_id' => null, 'date_validation' => null])->save();
+                app(\App\Services\Reservations\ReservationJournal::class)->record($locked, 'prescription_submitted', $request->user());
             }, 3);
         } catch (\Throwable $exception) {
             Storage::disk('private_documents')->delete($path);

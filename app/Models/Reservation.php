@@ -43,6 +43,8 @@ class Reservation extends Model
         'total'               => 'decimal:2',
     ];
 
+    public function events() { return $this->hasMany(ReservationEvent::class); }
+
     public function client()     { return $this->belongsTo(Client::class); }
     public function pharmacie()  { return $this->belongsTo(Pharmacie::class); }
     public function details()    { return $this->hasMany(DetailReservation::class); }

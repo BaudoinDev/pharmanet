@@ -279,6 +279,7 @@
     </div>
   </div>
 
+  @include('components.reservation-history', ['events' => $events])
 </main>
 
 @include('components.toast')

@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationWorkflow
 {
+    public function __construct(private ReservationJournal $journal) {}
+
     public function create(Client $client, array $data, ?string $document = null): Reservation
     {
         return DB::transaction(function () use ($client, $data, $document) {
@@ -58,6 +60,7 @@ class ReservationWorkflow
                 $reservation->ordonnance()->create(['client_id' => $client->id, 'fichier_path' => $document, 'statut' => 'EN_ATTENTE']);
             }
             $reservation->forceFill(['checkout_token' => $token, 'checkout_fingerprint' => $fingerprint, 'sous_total' => $total, 'total' => $total, 'stock_reserved_at' => now()])->save();
+            $this->journal->record($reservation, 'created', $client->user);
 
             return $reservation;
         }, 3);
@@ -79,6 +82,7 @@ class ReservationWorkflow
             }
             $this->reserveLegacyStock($locked);
             $locked->update(['statut' => $target]);
+            $this->journal->record($locked, $target === 'PRETE' ? 'ready' : 'confirmed', $actor);
 
             return $locked;
         }, 3);
@@ -95,6 +99,7 @@ class ReservationWorkflow
             $this->check($locked->peutEtreAnnulee(), 'reservation', 'Cette réservation ne peut plus être annulée.');
             $this->release($locked);
             $locked->update(['statut' => 'ANNULEE', 'motif_annulation' => $reason]);
+            $this->journal->record($locked, 'cancelled', $actor);
         }, 3);
     }
 
@@ -111,6 +116,7 @@ class ReservationWorkflow
             }
             $this->release($locked);
             $locked->update(['statut' => 'EXPIREE']);
+            $this->journal->record($locked, 'expired');
 
             return true;
         }, 3);
@@ -142,6 +148,7 @@ class ReservationWorkflow
                 'enregistre_par_user_id' => $actor->id,
             ]);
             $locked->forceFill(['statut' => 'RETIREE', 'date_retrait' => now(), 'retiree_par_user_id' => $actor->id])->save();
+            $this->journal->record($locked, 'collected', $actor);
 
             return $sale;
         }, 3);
@@ -165,6 +172,7 @@ class ReservationWorkflow
                 'validite_jours' => $data['validite_jours'] ?? 90, 'revue_par_user_id' => $actor->id, 'date_validation' => now(),
             ])->save();
             $this->check($data['statut'] !== 'VALIDEE' || ! $locked->estExpiree(), 'date_prescription', 'Cette ordonnance est expirée.');
+            $this->journal->record($reservation, $data['statut'] === 'VALIDEE' ? 'prescription_approved' : 'prescription_rejected', $actor);
         }, 3);
     }
 

@@ -52,6 +52,9 @@ class PaymentSecurityTest extends TestCase
         $this->postJson($url, ['transaction_id' => 'transaction-test'])->assertOk();
 
         $this->assertDatabaseCount('verified_payments', 1);
+        $this->assertDatabaseCount('reservation_events', 1);
+        $this->assertDatabaseHas('reservation_events', ['reservation_id' => $reservation->id, 'kind' => 'payment_confirmed', 'actor_role' => 'payment']);
+        $this->assertDatabaseCount('reservation_alerts', 2);
         $this->assertDatabaseHas('verified_payments', ['reservation_id' => $reservation->id, 'transaction_id' => 'transaction-test', 'amount' => 1250, 'currency' => 'XOF', 'sandbox' => true]);
         $this->assertSame('PAYEE', $reservation->fresh()->paiement_statut);
         Http::assertSent(fn ($request) => $request->method() === 'POST' && $request->url() === 'https://api-sandbox.kkiapay.me/api/v1/transactions/status'

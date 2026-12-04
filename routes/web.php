@@ -34,6 +34,10 @@ Route::get('/dashboard', function () {
 
 // ══ Espace Pharmacie ═════════════════════════════════════════════════════════
 Route::middleware(['auth', 'pharmacie'])->prefix('pharmacie')->name('pharmacie.')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\ReservationNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\ReservationNotificationController::class, 'markAll'])->name('notifications.read-all');
+    Route::post('/notifications/{alert}/open', [\App\Http\Controllers\ReservationNotificationController::class, 'open'])->name('notifications.open');
+
     Route::get('/en-attente',                [PharmacieController::class, 'enAttente'])->name('en-attente');
     Route::get('/dashboard',                 [PharmacieController::class, 'dashboard'])->name('dashboard');
     Route::get('/commandes',                 [PharmacieController::class, 'commandes'])->name('commandes');
@@ -87,6 +91,10 @@ Route::middleware('guest')->prefix('client')->name('client.')->group(function ()
 
 // ══ Espace Client — pages protégées ══════════════════════════════════════════
 Route::middleware(['auth', 'client'])->prefix('client')->name('client.')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\ReservationNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\ReservationNotificationController::class, 'markAll'])->name('notifications.read-all');
+    Route::post('/notifications/{alert}/open', [\App\Http\Controllers\ReservationNotificationController::class, 'open'])->name('notifications.open');
+
     Route::get('/dashboard',   [ProfileController::class, 'dashboard'])->name('dashboard');
     Route::get('/profil',      [ProfileController::class, 'profil'])->name('profil');
     Route::put('/profil',      [ProfileController::class, 'updateProfil'])->name('profil.update');

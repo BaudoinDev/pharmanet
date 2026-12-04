@@ -25,6 +25,14 @@
         </a>
       </li>
       <li>
+        <a href="{{ route('client.notifications.index') }}" class="nav-link {{ ($active ?? '') === 'notifications' ? 'active' : '' }}" @if(($active ?? '') === 'notifications') aria-current="page" @endif>
+          <i class="ti ti-bell" aria-hidden="true"></i> Notifications
+          @if($reservationUnreadCount > 0)
+            <span class="pn-unread-count">{{ $reservationUnreadCount > 99 ? '99+' : $reservationUnreadCount }}<span class="pn-sr-only"> non lues</span></span>
+          @endif
+        </a>
+      </li>
+      <li>
         <a href="{{ route('client.ordonnances') }}" class="nav-link {{ ($active ?? '') === 'ordonnances' ? 'active' : '' }}">
           <i class="ti ti-file-description" aria-hidden="true"></i> Mes Ordonnances
         </a>

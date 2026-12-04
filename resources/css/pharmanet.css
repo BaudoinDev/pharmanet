@@ -92,3 +92,14 @@ html { scroll-padding-top: 88px; }
   .pn-table-cards td:first-child, .pn-table-cards td:last-child { grid-column: 1 / -1; }
   .pn-table-cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: .15rem; color: #475569; font-size: .75rem; font-weight: 400; }
 }
+
+/* Reservation activity and the authenticated inbox share the workspace palette. */
+.pn-activity-card { background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; color: var(--pn-text); }
+.pn-activity-card > summary { min-height: 44px; padding: .5rem 0; cursor: pointer; }
+.pn-activity-list, .pn-notification-list { padding: 0; margin: 0; list-style: none; }
+.pn-activity-item { border-left: 3px solid var(--pn-accent); padding: .25rem 0 .25rem 1rem; margin-bottom: 1rem; }
+.pn-notification-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 0; border-top: 1px solid #e2e8f0; }
+.pn-notification-item > div { min-width: 0; flex: 1 1 17rem; overflow-wrap: anywhere; }
+.pn-notification-action { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.pn-unread-count, .pn-unread-label { color: var(--pn-accent); background: #dcfce7; border-radius: 999px; padding: .15rem .5rem; font-size: .8rem; font-weight: 700; }
+.pn-unread-count { margin-left: auto; }
